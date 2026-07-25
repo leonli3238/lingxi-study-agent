@@ -114,6 +114,7 @@ python -m src.cli assemble --count 5 --seed 42  # 组卷示例（--knowledge-poi
 4.拿不准的需求，先在回复中列出假设再继续，不要静默猜测
 5.完成后简要说明：改了哪些文件、如何验证（命令）
 6.每次更新版本（第 10 节里程碑状态变化、功能新增或用法变化）时，必须在同一次提交中同步更新 README.md（功能特性、用法示例、路线图状态）
+7.版本发布规范：仓库为 https://github.com/leonli3238/lingxi-study-agent；每次版本更新推送后打 annotated tag，命名为 v_x（x 为第几版，递增整数，如 v_1、v_2），并 push 该 tag 到远程
 10. 迭代路线图
 ●M1（已完成 2026-07-25）：题库 JSON 存储 + 规则组题 CLI（按知识点/难度/题量）
 ●M2（当前）：学情分析 CLI（读答题记录 → 输出 LearningReport）
