@@ -1,0 +1,78 @@
+"""cli.py 测试：参数解析、输出、错误处理（题库用 tmp_path 构造）。"""
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from src.cli import main
+from tests.conftest import make_question
+
+
+@pytest.fixture
+def data_file(tmp_path):
+    items = [
+        make_question("q-001", "一元二次方程-韦达定理", 2).to_dict(),
+        make_question("q-002", "一元二次方程-韦达定理", 3).to_dict(),
+        make_question("q-003", "二次函数-图像性质", 2).to_dict(),
+    ]
+    path = tmp_path / "questions.json"
+    path.write_text(json.dumps(items, ensure_ascii=False), encoding="utf-8")
+    return path
+
+
+def test_assemble_prints_paper(data_file, capsys):
+    code = main(["assemble", "--count", "2", "--seed", "1", "--data", str(data_file)])
+    assert code == 0
+    out = capsys.readouterr().out
+    assert "共 2 题" in out
+    assert "—— 答案 ——" in out
+
+
+def test_assemble_with_constraints(data_file, capsys):
+    code = main(
+        [
+            "assemble",
+            "--count", "2",
+            "--knowledge-point", "一元二次方程-韦达定理",
+            "--difficulty", "2",
+            "--difficulty", "3",
+            "--seed", "42",
+            "--data", str(data_file),
+        ]
+    )
+    assert code == 0
+    out = capsys.readouterr().out
+    assert "一元二次方程-韦达定理" in out
+    assert "二次函数-图像性质" not in out
+
+
+def test_assemble_writes_out_file(data_file, tmp_path, capsys):
+    out_path = tmp_path / "paper.json"
+    code = main(
+        [
+            "assemble",
+            "--count", "1",
+            "--seed", "1",
+            "--data", str(data_file),
+            "--out", str(out_path),
+            "--title", "周测卷",
+        ]
+    )
+    assert code == 0
+    data = json.loads(out_path.read_text(encoding="utf-8"))
+    assert data["title"] == "周测卷"
+    assert len(data["questions"]) == 1
+
+
+def test_assemble_insufficient_questions(data_file, capsys):
+    code = main(["assemble", "--count", "999", "--data", str(data_file)])
+    assert code == 1
+    err = capsys.readouterr().err
+    assert "错误" in err
+
+
+def test_assemble_missing_data_file(tmp_path, capsys):
+    code = main(["assemble", "--count", "1", "--data", str(tmp_path / "nope.json")])
+    assert code == 1
+    assert "不存在" in capsys.readouterr().err
