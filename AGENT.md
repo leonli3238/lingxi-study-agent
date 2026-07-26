@@ -43,7 +43,7 @@ AGENT.md — 智能组题与学情分析 Agent
 │   ├── models.py       # 数据模型（第 6 节的代码实现）
 │   ├── repository.py   # JSON 读写（IO 层，不含业务逻辑）
 │   ├── assemble.py     # 组题逻辑（纯函数）
-│   ├── analytics.py    # 学情分析逻辑（纯函数，M2 时创建）
+│   ├── analytics.py    # 学情分析逻辑（纯函数）
 │   └── cli.py          # 命令行入口（只做参数解析与打印）
 └── tests/              # pytest，目录结构与 src 对应
 
@@ -100,6 +100,7 @@ pip install -r requirements.txt
 pytest -q                # 运行测试
 python -m src.cli --help # CLI 入口
 python -m src.cli assemble --count 5 --seed 42  # 组卷示例（--knowledge-point/--difficulty 可重复指定）
+python -m src.cli report --student s-001        # 学情报告示例（--attempts/--out 可选）
 
 8. 编码规范
 ●全部公开函数加类型注解
@@ -117,8 +118,8 @@ python -m src.cli assemble --count 5 --seed 42  # 组卷示例（--knowledge-poi
 7.版本发布规范：仓库为 https://github.com/leonli3238/lingxi-study-agent；每次版本更新推送后打 annotated tag，命名为 v_x（x 为第几版，递增整数，如 v_1、v_2），并 push 该 tag 到远程
 10. 迭代路线图
 ●M1（已完成 2026-07-25）：题库 JSON 存储 + 规则组题 CLI（按知识点/难度/题量）
-●M2（当前）：学情分析 CLI（读答题记录 → 输出 LearningReport）
-●M3：组题策略升级（错题重练、按学生薄弱点个性化出题）
+●M2（已完成 2026-07-26）：学情分析 CLI（读答题记录 → 输出 LearningReport）
+●M3（当前）：组题策略升级（错题重练、按学生薄弱点个性化出题）
 ●M4：接入 LLM 生成题目 / 自动标注知识点
 ●M5：Web API 与简单界面、数据库持久化
 每完成一个里程碑，更新本节状态、在第 3 节调整范围护栏，并同步更新 README.md（第 9 节规则 6）。

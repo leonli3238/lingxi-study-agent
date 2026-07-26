@@ -4,15 +4,17 @@
     python -m src.cli assemble --count 5
     python -m src.cli assemble --count 5 --knowledge-point 一元二次方程-韦达定理 \
         --difficulty 2 --difficulty 3 --seed 42 --out paper.json
+    python -m src.cli report --student s-001
 """
 from __future__ import annotations
 
 import argparse
 import sys
 
+from src.analytics import build_report
 from src.assemble import InsufficientQuestionsError, assemble
-from src.models import Paper
-from src.repository import load_questions, save_paper
+from src.models import LearningReport, Paper
+from src.repository import load_attempts, load_questions, save_paper, save_report
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -44,6 +46,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_assemble.add_argument("--data", default="data/questions.json", help="题库 JSON 路径")
     p_assemble.add_argument("--out", default=None, help="试卷 JSON 输出路径（可选）")
     p_assemble.add_argument("--title", default="自动组卷", help="试卷标题")
+
+    p_report = subparsers.add_parser("report", help="生成某学生的学情分析报告")
+    p_report.add_argument("--student", required=True, help="学生 ID（如 s-001）")
+    p_report.add_argument("--data", default="data/questions.json", help="题库 JSON 路径")
+    p_report.add_argument(
+        "--attempts", default="data/attempts.json", help="答题记录 JSON 路径"
+    )
+    p_report.add_argument("--out", default=None, help="报告 JSON 输出路径（可选）")
     return parser
 
 
@@ -58,6 +68,27 @@ def format_paper(paper: Paper) -> str:
     lines.append("—— 答案 ——")
     for i, q in enumerate(paper.questions, start=1):
         lines.append(f"{i}. {q.answer}  ({q.id})")
+    return "\n".join(lines)
+
+
+def format_report(report: LearningReport) -> str:
+    """将学情报告渲染为人类可读文本。"""
+    lines = [f"学情报告：{report.student_id}", ""]
+    if not report.points:
+        lines.append("（该学生暂无答题记录）")
+        return "\n".join(lines)
+    lines.append(f"{'知识点':<20} 答题  正确  掌握度  分级")
+    for p in report.points:
+        lines.append(
+            f"{p.knowledge_point:<20} {p.total:>4}  {p.correct:>4}  {p.mastery:>5.0%}  {p.level}"
+        )
+    lines.append("")
+    if report.weak_points:
+        lines.append("薄弱点：" + "、".join(report.weak_points))
+        for s in report.suggestions:
+            lines.append(f"- {s}")
+    else:
+        lines.append("无薄弱知识点，继续保持！")
     return "\n".join(lines)
 
 
@@ -91,6 +122,23 @@ def main(argv: list[str] | None = None) -> int:
         if args.out:
             save_paper(paper, args.out)
             print(f"\n试卷已保存至 {args.out}")
+
+    elif args.command == "report":
+        try:
+            questions = load_questions(args.data)
+            attempts = load_attempts(args.attempts)
+            report = build_report(attempts, questions, student_id=args.student)
+        except FileNotFoundError as exc:
+            print(f"错误：文件不存在：{exc.filename}", file=sys.stderr)
+            return 1
+        except ValueError as exc:
+            print(f"错误：{exc}", file=sys.stderr)
+            return 1
+
+        print(format_report(report))
+        if args.out:
+            save_report(report, args.out)
+            print(f"\n报告已保存至 {args.out}")
     return 0
 
 

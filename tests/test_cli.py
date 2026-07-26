@@ -76,3 +76,59 @@ def test_assemble_missing_data_file(tmp_path, capsys):
     code = main(["assemble", "--count", "1", "--data", str(tmp_path / "nope.json")])
     assert code == 1
     assert "不存在" in capsys.readouterr().err
+
+
+@pytest.fixture
+def attempts_file(tmp_path):
+    items = [
+        {"student_id": "s-001", "question_id": "q-001", "given_answer": "A", "correct": True, "timestamp": "2026-07-25T10:00:00"},
+        {"student_id": "s-001", "question_id": "q-002", "given_answer": "B", "correct": False, "timestamp": "2026-07-25T10:01:00"},
+        {"student_id": "s-001", "question_id": "q-003", "given_answer": "A", "correct": True, "timestamp": "2026-07-25T10:02:00"},
+    ]
+    path = tmp_path / "attempts.json"
+    path.write_text(json.dumps(items, ensure_ascii=False), encoding="utf-8")
+    return path
+
+
+def test_report_prints_stats(data_file, attempts_file, capsys):
+    code = main(
+        ["report", "--student", "s-001", "--data", str(data_file), "--attempts", str(attempts_file)]
+    )
+    assert code == 0
+    out = capsys.readouterr().out
+    assert "学情报告：s-001" in out
+    assert "一元二次方程-韦达定理" in out
+    assert "薄弱" in out
+
+
+def test_report_writes_out_file(data_file, attempts_file, tmp_path, capsys):
+    out_path = tmp_path / "report.json"
+    code = main(
+        [
+            "report",
+            "--student", "s-001",
+            "--data", str(data_file),
+            "--attempts", str(attempts_file),
+            "--out", str(out_path),
+        ]
+    )
+    assert code == 0
+    data = json.loads(out_path.read_text(encoding="utf-8"))
+    assert data["student_id"] == "s-001"
+    assert len(data["points"]) == 2  # 两个知识点
+
+
+def test_report_unknown_student_prints_empty(data_file, attempts_file, capsys):
+    code = main(
+        ["report", "--student", "s-999", "--data", str(data_file), "--attempts", str(attempts_file)]
+    )
+    assert code == 0
+    assert "暂无答题记录" in capsys.readouterr().out
+
+
+def test_report_missing_attempts_file(data_file, tmp_path, capsys):
+    code = main(
+        ["report", "--student", "s-001", "--data", str(data_file), "--attempts", str(tmp_path / "nope.json")]
+    )
+    assert code == 1
+    assert "不存在" in capsys.readouterr().err

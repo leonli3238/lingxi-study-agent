@@ -1,21 +1,22 @@
 # 灵犀学伴 — 智能组题与学情分析 Agent
 
-面向 K12/培训场景的命令行 Agent：根据「知识点 + 难度 + 题量」约束从 JSON 题库自动组卷；后续将基于学生答题记录输出学情分析报告。
+面向 K12/培训场景的命令行 Agent：根据「知识点 + 难度 + 题量」约束从 JSON 题库自动组卷，并基于学生答题记录输出学情分析报告（掌握度 + 薄弱点 + 建议）。
 
 > 开发协作规范与数据 schema 以 [AGENT.md](AGENT.md) 为唯一事实来源；本 README 面向使用者，每次版本更新时同步维护。
 
-**当前版本：M1（规则组题）已完成**（2026-07-25）
+**当前版本：v_2 / M2（学情分析）已完成**（2026-07-26）
 
 ## 功能特性
 
-- JSON 文件题库（[data/questions.json](data/questions.json)），零数据库依赖
+- JSON 文件题库（[data/questions.json](data/questions.json)）与答题记录（[data/attempts.json](data/attempts.json)），零数据库依赖
 - 按约束组卷：
   - 题量 `--count`
   - 知识点 `--knowledge-point`（可多选，**每个指定知识点保证至少出 1 题**）
   - 难度白名单 `--difficulty`（1 易 ~ 5 难，可多选）
 - `--seed` 随机种子：同 seed 组卷结果完全一致，可复现、可测试
-- 默认打印人类可读试卷（含末尾答案表）；`--out` 可另存为试卷 JSON
-- 约束不可满足时友好报错（指明缺哪个知识点、共缺几题），exit code 为 1
+- 学情分析报告：按知识点统计正确率 → 掌握度（0~1）→ 分级（薄弱 < 0.6 ≤ 一般 < 0.8 ≤ 掌握），并输出薄弱点与练习建议
+- 默认打印人类可读文本；`--out` 可另存为 JSON
+- 约束不可满足 / 文件缺失时友好报错，exit code 为 1
 
 ## 快速开始
 
@@ -76,6 +77,35 @@ python -m src.cli assemble --count 5 \
 | `--out` | 否 | 试卷 JSON 输出路径（可选） |
 | `--title` | 否 | 试卷标题，默认「自动组卷」 |
 
+### 生成学情报告
+
+```bash
+python -m src.cli report --student s-001
+```
+
+输出示例：
+
+```
+学情报告：s-001
+
+知识点                 答题  正确  掌握度  分级
+一元二次方程-韦达定理     4     1    25%  薄弱
+二次函数-图像性质         3     2    67%  一般
+一元二次方程-求根公式     3     3   100%  掌握
+
+薄弱点：一元二次方程-韦达定理
+- 建议针对「一元二次方程-韦达定理」加强练习
+```
+
+### CLI 参数（report 子命令）
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `--student` | 是 | 学生 ID（如 `s-001`） |
+| `--data` | 否 | 题库 JSON 路径，默认 `data/questions.json` |
+| `--attempts` | 否 | 答题记录 JSON 路径，默认 `data/attempts.json` |
+| `--out` | 否 | 报告 JSON 输出路径（可选） |
+
 ## 题库格式
 
 `data/questions.json` 为 Question 对象数组（当前内置 13 道数学选择题，覆盖 3 个知识点、难度 1~5）：
@@ -100,13 +130,14 @@ python -m src.cli assemble --count 5 \
 ├── AGENT.md            # 开发协作规范与 schema（唯一事实来源）
 ├── CLAUDE.md           # AI 入口引导
 ├── README.md           # 本文件（面向使用者）
-├── data/               # JSON 题库
+├── data/               # JSON 题库与答题记录
 ├── src/
 │   ├── models.py       # 数据模型（dataclasses）
 │   ├── repository.py   # JSON 读写（IO 层）
 │   ├── assemble.py     # 组题逻辑（纯函数）
+│   ├── analytics.py    # 学情分析逻辑（纯函数）
 │   └── cli.py          # 命令行入口
-└── tests/              # pytest 测试（31 个用例）
+└── tests/              # pytest 测试
 ```
 
 ## 开发
@@ -115,14 +146,14 @@ python -m src.cli assemble --count 5 \
 pytest -q        # 运行全部测试
 ```
 
-- 业务逻辑（assemble）为纯函数，与 IO（repository/cli）严格分离
+- 业务逻辑（assemble/analytics）为纯函数，与 IO（repository/cli）严格分离
 - 每个新功能必须附带 pytest 测试
 - 修改 schema / 目录结构 / 技术栈须同步更新 AGENT.md（详见其第 8、9 节）
 
 ## 路线图
 
-- [x] **M1**：题库 JSON 存储 + 规则组题 CLI（2026-07-25 完成）
-- [ ] **M2**（当前）：学情分析 CLI（读答题记录 → 输出掌握度报告）
-- [ ] **M3**：组题策略升级（错题重练、按薄弱点个性化出题）
+- [x] **M1**：题库 JSON 存储 + 规则组题 CLI（2026-07-25 完成，v_1）
+- [x] **M2**：学情分析 CLI（读答题记录 → 输出掌握度报告）（2026-07-26 完成，v_2）
+- [ ] **M3**（当前）：组题策略升级（错题重练、按薄弱点个性化出题）
 - [ ] **M4**：接入 LLM 生成题目 / 自动标注知识点
 - [ ] **M5**：Web API 与简单界面、数据库持久化

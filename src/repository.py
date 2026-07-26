@@ -7,7 +7,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from src.models import Paper, Question
+from src.models import Attempt, LearningReport, Paper, Question
 
 
 def load_questions(path: str | Path) -> list[Question]:
@@ -18,7 +18,21 @@ def load_questions(path: str | Path) -> list[Question]:
     return [Question.from_dict(item) for item in raw]
 
 
+def load_attempts(path: str | Path) -> list[Attempt]:
+    """从 JSON 文件读取答题记录。文件内容应为 Attempt 对象数组。"""
+    raw = json.loads(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(raw, list):
+        raise ValueError(f"答题记录文件 {path} 应为 JSON 数组，实际为 {type(raw).__name__}")
+    return [Attempt.from_dict(item) for item in raw]
+
+
 def save_paper(paper: Paper, path: str | Path) -> None:
     """将试卷写为 JSON 文件。"""
     text = json.dumps(paper.to_dict(), ensure_ascii=False, indent=2)
+    Path(path).write_text(text + "\n", encoding="utf-8")
+
+
+def save_report(report: LearningReport, path: str | Path) -> None:
+    """将学情报告写为 JSON 文件。"""
+    text = json.dumps(report.to_dict(), ensure_ascii=False, indent=2)
     Path(path).write_text(text + "\n", encoding="utf-8")
