@@ -16,3 +16,6 @@ paper.json
 
 # SQLite 数据库（serve 命令生成，本地数据不入库）
 *.db
+
+# API 密钥（DeepSeek，见 .env.example）
+.env

@@ -1,20 +1,62 @@
-"""LLM 生成题目与自动标注知识点（M4）。
+"""LLM 生成题目与自动标注知识点（M4；v_6 起接入 DeepSeek）。
 
 分层约定（AGENT.md 第 5 节）：
 - prompt 构造与响应解析是**纯函数**，可离线单测
 - 网络调用（call_llm / generate_questions / tag_knowledge_point）属 IO 层，
   client 通过参数注入，便于测试时 mock
+
+密钥与模型配置从项目根目录 .env 文件读取（DEEPSEEK_API_KEY / DEEPSEEK_MODEL /
+DEEPSEEK_BASE_URL），已有同名环境变量优先。DeepSeek 提供 Anthropic 兼容端点，
+因此仍使用 anthropic SDK，仅更换 base_url 与密钥。
 """
 from __future__ import annotations
 
 import json
+import os
 import re
+from pathlib import Path
 from typing import Any, Protocol
 
 from src.models import Question
 
-DEFAULT_MODEL = "claude-sonnet-5"
+DEFAULT_BASE_URL = "https://api.deepseek.com/anthropic"
+FALLBACK_MODEL = "deepseek-v4-flash"
 MAX_TOKENS = 2048
+
+
+def parse_dotenv(text: str) -> dict[str, str]:
+    """解析 .env 文本为键值对（纯函数）。
+
+    支持 KEY=VALUE、空行与 # 注释；VALUE 两侧引号会被去掉。
+    """
+    result: dict[str, str] = {}
+    for line in text.splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        key, value = key.strip(), value.strip().strip("'\"")
+        if key:
+            result[key] = value
+    return result
+
+
+def load_dotenv(path: str | Path = ".env") -> None:
+    """将 .env 中的键值写入环境变量（已存在的环境变量优先，不覆盖）。"""
+    p = Path(path)
+    if not p.is_file():
+        return
+    for key, value in parse_dotenv(p.read_text(encoding="utf-8")).items():
+        os.environ.setdefault(key, value)
+
+
+def default_model() -> str:
+    """当前默认模型：.env/环境变量 DEEPSEEK_MODEL，缺省 deepseek-v4-flash。"""
+    load_dotenv()
+    return os.environ.get("DEEPSEEK_MODEL", FALLBACK_MODEL)
+
+
+DEFAULT_MODEL = default_model()
 
 
 class LLMError(Exception):
@@ -28,7 +70,7 @@ class LLMClient(Protocol):
 
 
 def make_client() -> Any:
-    """创建 Anthropic 客户端（读取 ANTHROPIC_API_KEY 环境变量）。
+    """创建 DeepSeek 客户端（Anthropic 兼容端点，密钥读 .env 的 DEEPSEEK_API_KEY）。
 
     延迟导入：仅在真正调用 LLM 的命令中才需要安装 anthropic / 配置密钥。
     """
@@ -36,10 +78,15 @@ def make_client() -> Any:
         import anthropic
     except ImportError as exc:  # pragma: no cover
         raise LLMError("未安装 anthropic 库，请先 pip install -r requirements.txt") from exc
+    load_dotenv()
+    api_key = os.environ.get("DEEPSEEK_API_KEY")
+    if not api_key:
+        raise LLMError("未配置 DEEPSEEK_API_KEY，请在项目根目录 .env 文件中填入")
+    base_url = os.environ.get("DEEPSEEK_BASE_URL", DEFAULT_BASE_URL)
     try:
-        return anthropic.Anthropic()
-    except Exception as exc:  # 无 API key 等
-        raise LLMError(f"创建 Anthropic 客户端失败：{exc}") from exc
+        return anthropic.Anthropic(api_key=api_key, base_url=base_url)
+    except Exception as exc:
+        raise LLMError(f"创建 DeepSeek 客户端失败：{exc}") from exc
 
 
 def call_llm(client: LLMClient, prompt: str, model: str = DEFAULT_MODEL) -> str:

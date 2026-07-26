@@ -11,7 +11,9 @@ from src.llm import (
     build_tag_prompt,
     call_llm,
     generate_questions,
+    make_client,
     next_question_id,
+    parse_dotenv,
     parse_generated_questions,
     parse_tag_response,
     tag_knowledge_point,
@@ -50,6 +52,33 @@ class StubMessages:
 class StubClient:
     def __init__(self, reply: str):
         self.messages = StubMessages(reply)
+
+
+class TestDotenvAndClient:
+    def test_parse_dotenv_basic(self):
+        env = parse_dotenv(
+            "# 注释\nDEEPSEEK_API_KEY=sk-test\n\nDEEPSEEK_MODEL='deepseek-v4-flash'\nBAD_LINE\n"
+        )
+        assert env == {
+            "DEEPSEEK_API_KEY": "sk-test",
+            "DEEPSEEK_MODEL": "deepseek-v4-flash",
+        }
+
+    def test_make_client_without_key_raises(self, monkeypatch, tmp_path):
+        monkeypatch.chdir(tmp_path)  # 无 .env 的目录
+        monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
+        with pytest.raises(LLMError, match="DEEPSEEK_API_KEY"):
+            make_client()
+
+    def test_make_client_reads_dotenv(self, monkeypatch, tmp_path):
+        monkeypatch.chdir(tmp_path)
+        monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
+        (tmp_path / ".env").write_text(
+            "DEEPSEEK_API_KEY=sk-from-dotenv\n", encoding="utf-8"
+        )
+        client = make_client()
+        assert client.api_key == "sk-from-dotenv"
+        assert "deepseek" in str(client.base_url)
 
 
 class TestNextQuestionId:

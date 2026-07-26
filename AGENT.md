@@ -28,7 +28,7 @@ AGENT.md — 智能组题与学情分析 Agent
 ●测试：pytest
 ●依赖管理：requirements.txt
 ●存储：JSON 文件（data/ 目录）
-●LLM：anthropic SDK（M4 起；仅 generate/tag 命令需要，须配置 ANTHROPIC_API_KEY 环境变量；测试一律用 stub，不真实调用）
+●LLM：DeepSeek API（v_6 起，经其 Anthropic 兼容端点复用 anthropic SDK；仅 generate/tag 命令需要。密钥/模型在项目根目录 .env 配置：DEEPSEEK_API_KEY、DEEPSEEK_MODEL（默认 deepseek-v4-flash）、DEEPSEEK_BASE_URL；.env 不入库，模板见 .env.example。测试一律用 stub，不真实调用）
 ●Web：标准库 http.server（M5；不引入 Web 框架）
 ●数据库：标准库 sqlite3（M5；无 ORM。CLI 命令仍用 JSON；serve 命令用 SQLite，启动时从 JSON 导入初始化）
 5. 目录结构约定
@@ -38,6 +38,8 @@ AGENT.md — 智能组题与学情分析 Agent
 ├── CLAUDE.md           # AI 入口引导（指向本文件，不重复内容）
 ├── README.md           # 面向使用者的项目说明（版本更新时必须同步，见第 9 节规则 6）
 ├── .gitignore
+├── .env                # DeepSeek API 密钥等本地配置（不入库；模板见 .env.example）
+├── .env.example        # .env 模板
 ├── requirements.txt    # 第三方依赖（pytest、anthropic）
 ├── pyproject.toml      # 仅 pytest 配置（testpaths/pythonpath），依赖仍归 requirements.txt
 ├── data/               # JSON 数据（题库 questions.json、答题记录 attempts.json）
@@ -108,7 +110,7 @@ python -m src.cli assemble --count 5 --seed 42  # 组卷示例（--knowledge-poi
 python -m src.cli report --student s-001        # 学情报告示例（--attempts/--out 可选）
 python -m src.cli retry --student s-001         # 错题重练（--count 可选，默认全部错题）
 python -m src.cli personalized --student s-001 --count 5  # 薄弱点个性化组题
-python -m src.cli generate --knowledge-point 一元二次方程-韦达定理 --difficulty 3 --count 2  # LLM 生成题目（需 ANTHROPIC_API_KEY）
+python -m src.cli generate --knowledge-point 一元二次方程-韦达定理 --difficulty 3 --count 2  # LLM 生成题目（需 .env 配置 DEEPSEEK_API_KEY）
 python -m src.cli tag --stem "方程 x^2-5x+6=0 的两根之和是？"  # LLM 标注知识点
 python -m src.cli serve --port 8000             # 启动 Web API 与界面（SQLite 持久化）
 
@@ -132,6 +134,7 @@ python -m src.cli serve --port 8000             # 启动 Web API 与界面（SQL
 ●M3（已完成 2026-07-26）：组题策略升级（错题重练 retry、按学生薄弱点个性化出题 personalized）
 ●M4（已完成 2026-07-26）：接入 LLM 生成题目（generate）/ 自动标注知识点（tag）
 ●M5（已完成 2026-07-26）：Web API 与简单界面（serve）、SQLite 数据库持久化
+●v_6（已完成 2026-07-26）：LLM 供应商切换为 DeepSeek（deepseek-v4-flash，密钥走 .env）
 路线图 M1~M5 已全部完成。后续新需求由用户提出后再纳入本节。
 每完成一个里程碑，更新本节状态、在第 3 节调整范围护栏，并同步更新 README.md（第 9 节规则 6）。
 

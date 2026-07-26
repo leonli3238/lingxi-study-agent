@@ -102,7 +102,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_pers.add_argument("--title", default="个性化练习", help="试卷标题")
 
     p_gen = subparsers.add_parser(
-        "generate", help="调用 LLM 生成选择题并追加到题库（需 ANTHROPIC_API_KEY）"
+        "generate", help="调用 LLM 生成选择题并追加到题库（需在 .env 配置 DEEPSEEK_API_KEY）"
     )
     p_gen.add_argument("--knowledge-point", required=True, help="目标知识点")
     p_gen.add_argument(
