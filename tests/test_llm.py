@@ -1,0 +1,182 @@
+"""llm.py 测试（M4）：prompt 构造与响应解析均为纯函数，离线可测；LLM 调用用 stub。"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import pytest
+
+from src.llm import (
+    LLMError,
+    build_generate_prompt,
+    build_tag_prompt,
+    call_llm,
+    generate_questions,
+    next_question_id,
+    parse_generated_questions,
+    parse_tag_response,
+    tag_knowledge_point,
+)
+from tests.conftest import make_question
+
+VALID_ITEM = {
+    "stem": "方程 x^2 - 1 = 0 的根是？",
+    "options": ["A. x=±1", "B. x=1", "C. x=-1", "D. 无实根"],
+    "answer": "A",
+}
+
+
+# ---------- stub 客户端（模拟 anthropic SDK 的最小接口） ----------
+
+@dataclass
+class _TextBlock:
+    text: str
+    type: str = "text"
+
+
+class StubMessages:
+    def __init__(self, reply: str):
+        self.reply = reply
+        self.calls: list[dict] = []
+
+    def create(self, **kwargs):
+        self.calls.append(kwargs)
+
+        class _Msg:
+            content = [_TextBlock(self.reply)]
+
+        return _Msg()
+
+
+class StubClient:
+    def __init__(self, reply: str):
+        self.messages = StubMessages(reply)
+
+
+class TestNextQuestionId:
+    def test_empty(self):
+        assert next_question_id([]) == "q-001"
+
+    def test_increments_max(self):
+        assert next_question_id(["q-001", "q-013", "q-007"]) == "q-014"
+
+    def test_ignores_nonstandard_ids(self):
+        assert next_question_id(["custom-9", "q-002"]) == "q-003"
+
+
+class TestBuildPrompts:
+    def test_generate_prompt_contains_constraints(self):
+        p = build_generate_prompt("math", "韦达定理", 3, 2)
+        assert "韦达定理" in p and "2 道" in p and "难度为 3" in p and "JSON" in p
+
+    def test_tag_prompt_numbers_candidates(self):
+        p = build_tag_prompt("题干", ["韦达定理", "求根公式"])
+        assert "1. 韦达定理" in p and "2. 求根公式" in p
+
+
+class TestParseGeneratedQuestions:
+    def _parse(self, text: str, count: int = 1, existing: list[str] | None = None):
+        return parse_generated_questions(
+            text,
+            existing_ids=existing or ["q-001"],
+            subject="math",
+            knowledge_point="韦达定理",
+            difficulty=3,
+            count=count,
+        )
+
+    def test_valid(self):
+        import json
+
+        qs = self._parse(json.dumps([VALID_ITEM], ensure_ascii=False))
+        assert len(qs) == 1
+        q = qs[0]
+        assert q.id == "q-002"  # 顺延分配，不信任 LLM
+        assert q.knowledge_point == "韦达定理"
+        assert q.difficulty == 3
+        assert q.answer == "A"
+
+    def test_strips_markdown_fence(self):
+        import json
+
+        text = "```json\n" + json.dumps([VALID_ITEM], ensure_ascii=False) + "\n```"
+        assert len(self._parse(text)) == 1
+
+    def test_sequential_ids_for_batch(self):
+        import json
+
+        qs = self._parse(json.dumps([VALID_ITEM, VALID_ITEM], ensure_ascii=False), count=2)
+        assert [q.id for q in qs] == ["q-002", "q-003"]
+
+    def test_not_json_raises(self):
+        with pytest.raises(LLMError, match="合法 JSON"):
+            self._parse("这不是 JSON")
+
+    def test_wrong_count_raises(self):
+        import json
+
+        with pytest.raises(LLMError, match="实际返回"):
+            self._parse(json.dumps([VALID_ITEM]), count=2)
+
+    def test_bad_options_raises(self):
+        import json
+
+        bad = dict(VALID_ITEM, options=["A. 1", "B. 2", "C. 3"])
+        with pytest.raises(LLMError, match="4 个"):
+            self._parse(json.dumps([bad], ensure_ascii=False))
+
+    def test_bad_prefix_raises(self):
+        import json
+
+        bad = dict(VALID_ITEM, options=["1. x", "2. y", "3. z", "4. w"])
+        with pytest.raises(LLMError, match="前缀"):
+            self._parse(json.dumps([bad], ensure_ascii=False))
+
+    def test_bad_answer_raises(self):
+        import json
+
+        bad = dict(VALID_ITEM, answer="E")
+        with pytest.raises(LLMError, match="A/B/C/D"):
+            self._parse(json.dumps([bad], ensure_ascii=False))
+
+
+class TestParseTagResponse:
+    def test_plain_number(self):
+        assert parse_tag_response("2", ["a", "b", "c"]) == "b"
+
+    def test_number_in_sentence(self):
+        assert parse_tag_response("最匹配的是 3。", ["a", "b", "c"]) == "c"
+
+    def test_no_number_raises(self):
+        with pytest.raises(LLMError, match="编号"):
+            parse_tag_response("不知道", ["a"])
+
+    def test_out_of_range_raises(self):
+        with pytest.raises(LLMError, match="超出"):
+            parse_tag_response("5", ["a", "b"])
+
+
+class TestIOWithStub:
+    def test_call_llm_joins_text_blocks(self):
+        client = StubClient("hello")
+        assert call_llm(client, "hi") == "hello"
+        assert client.messages.calls[0]["messages"][0]["content"] == "hi"
+
+    def test_generate_questions_end_to_end(self):
+        import json
+
+        client = StubClient(json.dumps([VALID_ITEM], ensure_ascii=False))
+        existing = [make_question("q-005")]
+        qs = generate_questions(
+            client, existing, subject="math",
+            knowledge_point="韦达定理", difficulty=2, count=1,
+        )
+        assert qs[0].id == "q-006"
+
+    def test_tag_knowledge_point_end_to_end(self):
+        client = StubClient("1")
+        kp = tag_knowledge_point(client, "题干", ["韦达定理", "求根公式"])
+        assert kp == "韦达定理"
+
+    def test_tag_empty_candidates_raises(self):
+        with pytest.raises(ValueError, match="为空"):
+            tag_knowledge_point(StubClient("1"), "题干", [])

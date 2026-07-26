@@ -26,6 +26,12 @@ def load_attempts(path: str | Path) -> list[Attempt]:
     return [Attempt.from_dict(item) for item in raw]
 
 
+def save_questions(questions: list[Question], path: str | Path) -> None:
+    """将题库写为 JSON 文件（generate 追加新题后整体写回）。"""
+    text = json.dumps([q.to_dict() for q in questions], ensure_ascii=False, indent=2)
+    Path(path).write_text(text + "\n", encoding="utf-8")
+
+
 def save_paper(paper: Paper, path: str | Path) -> None:
     """将试卷写为 JSON 文件。"""
     text = json.dumps(paper.to_dict(), ensure_ascii=False, indent=2)

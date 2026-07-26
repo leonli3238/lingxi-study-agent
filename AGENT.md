@@ -13,14 +13,14 @@ AGENT.md — 智能组题与学情分析 Agent
 学情报告	LearningReport	某学生的知识点掌握度总览 + 薄弱点 + 建议
 3. 当前阶段范围（护栏）
 要做
-●JSON 文件作为题库与答题记录存储（不接数据库）
+●JSON 文件作为题库与答题记录存储
 ●基于规则的组题：按「知识点 + 难度 + 题量」约束抽题；错题重练；薄弱点个性化组题
 ●学情分析：按知识点统计正确率 → 计算掌握度 → 分级（薄弱/一般/掌握）
 ●CLI 交互入口
+●LLM 生成题目 / 自动标注知识点（M4，用户已明确要求）
 明确不做（除非用户明确要求，否则不要实现）
 ●不接入任何数据库、ORM
 ●不做 Web 服务 / 前端界面
-●不调用 LLM API 生成题目
 ●不做用户系统、权限、多租户
 ●不引入重型框架
 4. 技术栈
@@ -29,6 +29,7 @@ AGENT.md — 智能组题与学情分析 Agent
 ●测试：pytest
 ●依赖管理：requirements.txt
 ●存储：JSON 文件（data/ 目录）
+●LLM：anthropic SDK（M4 起；仅 generate/tag 命令需要，须配置 ANTHROPIC_API_KEY 环境变量；测试一律用 stub，不真实调用）
 5. 目录结构约定
 
 .
@@ -36,7 +37,7 @@ AGENT.md — 智能组题与学情分析 Agent
 ├── CLAUDE.md           # AI 入口引导（指向本文件，不重复内容）
 ├── README.md           # 面向使用者的项目说明（版本更新时必须同步，见第 9 节规则 6）
 ├── .gitignore
-├── requirements.txt    # 第三方依赖（仅 pytest）
+├── requirements.txt    # 第三方依赖（pytest、anthropic）
 ├── pyproject.toml      # 仅 pytest 配置（testpaths/pythonpath），依赖仍归 requirements.txt
 ├── data/               # JSON 数据（题库 questions.json、答题记录 attempts.json）
 ├── src/
@@ -44,6 +45,7 @@ AGENT.md — 智能组题与学情分析 Agent
 │   ├── repository.py   # JSON 读写（IO 层，不含业务逻辑）
 │   ├── assemble.py     # 组题逻辑（纯函数）
 │   ├── analytics.py    # 学情分析逻辑（纯函数）
+│   ├── llm.py          # LLM 生成题目/标注知识点（prompt 构造与解析为纯函数，调用为 IO）
 │   └── cli.py          # 命令行入口（只做参数解析与打印）
 └── tests/              # pytest，目录结构与 src 对应
 
@@ -103,6 +105,8 @@ python -m src.cli assemble --count 5 --seed 42  # 组卷示例（--knowledge-poi
 python -m src.cli report --student s-001        # 学情报告示例（--attempts/--out 可选）
 python -m src.cli retry --student s-001         # 错题重练（--count 可选，默认全部错题）
 python -m src.cli personalized --student s-001 --count 5  # 薄弱点个性化组题
+python -m src.cli generate --knowledge-point 一元二次方程-韦达定理 --difficulty 3 --count 2  # LLM 生成题目（需 ANTHROPIC_API_KEY）
+python -m src.cli tag --stem "方程 x^2-5x+6=0 的两根之和是？"  # LLM 标注知识点
 
 8. 编码规范
 ●全部公开函数加类型注解
@@ -122,7 +126,7 @@ python -m src.cli personalized --student s-001 --count 5  # 薄弱点个性化�
 ●M1（已完成 2026-07-25）：题库 JSON 存储 + 规则组题 CLI（按知识点/难度/题量）
 ●M2（已完成 2026-07-26）：学情分析 CLI（读答题记录 → 输出 LearningReport）
 ●M3（已完成 2026-07-26）：组题策略升级（错题重练 retry、按学生薄弱点个性化出题 personalized）
-●M4（当前）：接入 LLM 生成题目 / 自动标注知识点
-●M5：Web API 与简单界面、数据库持久化
+●M4（已完成 2026-07-26）：接入 LLM 生成题目（generate）/ 自动标注知识点（tag）
+●M5（当前）：Web API 与简单界面、数据库持久化
 每完成一个里程碑，更新本节状态、在第 3 节调整范围护栏，并同步更新 README.md（第 9 节规则 6）。
 

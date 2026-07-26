@@ -20,8 +20,21 @@ from src.assemble import (
     assemble_personalized,
     assemble_retry,
 )
+from src.llm import (
+    DEFAULT_MODEL,
+    LLMError,
+    generate_questions,
+    make_client,
+    tag_knowledge_point,
+)
 from src.models import LearningReport, Paper
-from src.repository import load_attempts, load_questions, save_paper, save_report
+from src.repository import (
+    load_attempts,
+    load_questions,
+    save_paper,
+    save_questions,
+    save_report,
+)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -87,6 +100,29 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_pers.add_argument("--out", default=None, help="试卷 JSON 输出路径（可选）")
     p_pers.add_argument("--title", default="个性化练习", help="试卷标题")
+
+    p_gen = subparsers.add_parser(
+        "generate", help="调用 LLM 生成选择题并追加到题库（需 ANTHROPIC_API_KEY）"
+    )
+    p_gen.add_argument("--knowledge-point", required=True, help="目标知识点")
+    p_gen.add_argument(
+        "--difficulty", type=int, required=True, choices=range(1, 6), metavar="1..5",
+        help="难度（1 易 ~ 5 难）",
+    )
+    p_gen.add_argument("--count", type=int, default=1, help="生成题量，默认 1")
+    p_gen.add_argument("--subject", default="math", help="学科，默认 math")
+    p_gen.add_argument("--model", default=DEFAULT_MODEL, help=f"LLM 模型，默认 {DEFAULT_MODEL}")
+    p_gen.add_argument("--data", default="data/questions.json", help="题库 JSON 路径")
+    p_gen.add_argument(
+        "--dry-run", action="store_true", help="只打印生成的题目，不写入题库"
+    )
+
+    p_tag = subparsers.add_parser(
+        "tag", help="调用 LLM 为题干标注知识点（从题库现有知识点中选择）"
+    )
+    p_tag.add_argument("--stem", required=True, help="题干文字")
+    p_tag.add_argument("--model", default=DEFAULT_MODEL, help=f"LLM 模型，默认 {DEFAULT_MODEL}")
+    p_tag.add_argument("--data", default="data/questions.json", help="题库 JSON 路径")
     return parser
 
 
@@ -209,6 +245,48 @@ def main(argv: list[str] | None = None) -> int:
         if args.out:
             save_paper(paper, args.out)
             print(f"\n试卷已保存至 {args.out}")
+
+    elif args.command == "generate":
+        try:
+            questions = load_questions(args.data)
+            client = make_client()
+            new_questions = generate_questions(
+                client,
+                existing=questions,
+                subject=args.subject,
+                knowledge_point=args.knowledge_point,
+                difficulty=args.difficulty,
+                count=args.count,
+                model=args.model,
+            )
+        except FileNotFoundError as exc:
+            print(f"错误：文件不存在：{exc.filename}", file=sys.stderr)
+            return 1
+        except (LLMError, ValueError) as exc:
+            print(f"错误：{exc}", file=sys.stderr)
+            return 1
+
+        print(format_paper(Paper(title="LLM 生成题目", questions=new_questions)))
+        if args.dry_run:
+            print("\n（--dry-run：未写入题库）")
+        else:
+            save_questions(questions + new_questions, args.data)
+            print(f"\n已追加 {len(new_questions)} 道题至 {args.data}")
+
+    elif args.command == "tag":
+        try:
+            questions = load_questions(args.data)
+            kps = list(dict.fromkeys(q.knowledge_point for q in questions))
+            client = make_client()
+            kp = tag_knowledge_point(client, args.stem, kps, model=args.model)
+        except FileNotFoundError as exc:
+            print(f"错误：文件不存在：{exc.filename}", file=sys.stderr)
+            return 1
+        except (LLMError, ValueError) as exc:
+            print(f"错误：{exc}", file=sys.stderr)
+            return 1
+
+        print(kp)
     return 0
 
 

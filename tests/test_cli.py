@@ -185,3 +185,77 @@ def test_personalized_no_attempts_for_student(data_file, attempts_file, capsys):
     )
     assert code == 1
     assert "无答题记录" in capsys.readouterr().err
+
+
+def test_generate_appends_to_bank(data_file, capsys, monkeypatch):
+    reply = json.dumps(
+        [
+            {
+                "stem": "新题题干",
+                "options": ["A. 1", "B. 2", "C. 3", "D. 4"],
+                "answer": "B",
+            }
+        ],
+        ensure_ascii=False,
+    )
+    from tests.test_llm import StubClient
+
+    monkeypatch.setattr("src.cli.make_client", lambda: StubClient(reply))
+    code = main(
+        [
+            "generate",
+            "--knowledge-point", "一元二次方程-韦达定理",
+            "--difficulty", "3",
+            "--count", "1",
+            "--data", str(data_file),
+        ]
+    )
+    assert code == 0
+    out = capsys.readouterr().out
+    assert "新题题干" in out and "已追加 1 道题" in out
+    bank = json.loads(data_file.read_text(encoding="utf-8"))
+    assert len(bank) == 4  # 原 3 道 + 新 1 道
+    assert bank[-1]["stem"] == "新题题干"
+    assert bank[-1]["id"] == "q-004"
+
+
+def test_generate_dry_run_does_not_write(data_file, capsys, monkeypatch):
+    reply = json.dumps(
+        [{"stem": "新题", "options": ["A. 1", "B. 2", "C. 3", "D. 4"], "answer": "A"}],
+        ensure_ascii=False,
+    )
+    from tests.test_llm import StubClient
+
+    monkeypatch.setattr("src.cli.make_client", lambda: StubClient(reply))
+    code = main(
+        [
+            "generate",
+            "--knowledge-point", "kp",
+            "--difficulty", "2",
+            "--dry-run",
+            "--data", str(data_file),
+        ]
+    )
+    assert code == 0
+    assert "未写入题库" in capsys.readouterr().out
+    assert len(json.loads(data_file.read_text(encoding="utf-8"))) == 3  # 未变
+
+
+def test_generate_llm_error_exits_1(data_file, capsys, monkeypatch):
+    from tests.test_llm import StubClient
+
+    monkeypatch.setattr("src.cli.make_client", lambda: StubClient("不是 JSON"))
+    code = main(
+        ["generate", "--knowledge-point", "kp", "--difficulty", "2", "--data", str(data_file)]
+    )
+    assert code == 1
+    assert "错误" in capsys.readouterr().err
+
+
+def test_tag_prints_knowledge_point(data_file, capsys, monkeypatch):
+    from tests.test_llm import StubClient
+
+    monkeypatch.setattr("src.cli.make_client", lambda: StubClient("1"))
+    code = main(["tag", "--stem", "求两根之和", "--data", str(data_file)])
+    assert code == 0
+    assert "一元二次方程-韦达定理" in capsys.readouterr().out

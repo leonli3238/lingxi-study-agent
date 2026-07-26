@@ -4,7 +4,7 @@
 
 > 开发协作规范与数据 schema 以 [AGENT.md](AGENT.md) 为唯一事实来源；本 README 面向使用者，每次版本更新时同步维护。
 
-**当前版本：v_3 / M3（组题策略升级）已完成**（2026-07-26）
+**当前版本：v_4 / M4（LLM 生成与标注）已完成**（2026-07-26）
 
 ## 功能特性
 
@@ -17,6 +17,8 @@
 - 学情分析报告：按知识点统计正确率 → 掌握度（0~1）→ 分级（薄弱 < 0.6 ≤ 一般 < 0.8 ≤ 掌握），并输出薄弱点与练习建议
 - **错题重练**（`retry`）：抽取学生做错的题组卷（以每题最近一次作答为准，订正对了不再算错题）
 - **个性化组题**（`personalized`）：掌握度最低的薄弱知识点优先出题，不足时自动补足
+- **LLM 生成题目**（`generate`）：调用 Claude 按知识点/难度生成选择题，校验格式后追加进题库
+- **LLM 标注知识点**（`tag`）：给一段题干，从题库现有知识点中选出最匹配的一个
 - 默认打印人类可读文本；`--out` 可另存为 JSON
 - 约束不可满足 / 文件缺失时友好报错，exit code 为 1
 
@@ -130,6 +132,20 @@ python -m src.cli personalized --student s-001 --count 5 --seed 42
 
 两个子命令共有参数：`--data` / `--attempts` / `--out` / `--title` / `--seed`（含义同上）。
 
+### LLM 生成题目 / 标注知识点
+
+需先配置 `ANTHROPIC_API_KEY` 环境变量（仅这两个命令需要）：
+
+```bash
+python -m src.cli generate --knowledge-point 一元二次方程-韦达定理 --difficulty 3 --count 2
+python -m src.cli generate --knowledge-point 二次函数-图像性质 --difficulty 2 --dry-run   # 只预览不入库
+python -m src.cli tag --stem "方程 x^2 - 5x + 6 = 0 的两根之和是？"
+```
+
+- `generate`：生成的题目经过严格校验（4 个选项、A.~D. 前缀、答案合法）后追加进题库；id 由本地按 `q-XXX` 顺延分配，不信任 LLM
+- `tag`：只从题库现有知识点中选择，输出知识点名称
+- 可用 `--model` 指定模型（默认 `claude-sonnet-5`）
+
 ## 题库格式
 
 `data/questions.json` 为 Question 对象数组（当前内置 13 道数学选择题，覆盖 3 个知识点、难度 1~5）：
@@ -160,6 +176,7 @@ python -m src.cli personalized --student s-001 --count 5 --seed 42
 │   ├── repository.py   # JSON 读写（IO 层）
 │   ├── assemble.py     # 组题逻辑（纯函数）
 │   ├── analytics.py    # 学情分析逻辑（纯函数）
+│   ├── llm.py          # LLM 生成/标注（prompt 与解析为纯函数）
 │   └── cli.py          # 命令行入口
 └── tests/              # pytest 测试
 ```
@@ -179,5 +196,5 @@ pytest -q        # 运行全部测试
 - [x] **M1**：题库 JSON 存储 + 规则组题 CLI（2026-07-25 完成，v_1）
 - [x] **M2**：学情分析 CLI（读答题记录 → 输出掌握度报告）（2026-07-26 完成，v_2）
 - [x] **M3**：组题策略升级（错题重练、按薄弱点个性化出题）（2026-07-26 完成，v_3）
-- [ ] **M4**（当前）：接入 LLM 生成题目 / 自动标注知识点
-- [ ] **M5**：Web API 与简单界面、数据库持久化
+- [x] **M4**：接入 LLM 生成题目 / 自动标注知识点（2026-07-26 完成，v_4）
+- [ ] **M5**（当前）：Web API 与简单界面、数据库持久化
