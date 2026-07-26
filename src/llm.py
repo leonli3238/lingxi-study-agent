@@ -137,6 +137,8 @@ class OpenAIChatClient:
             headers={
                 "Content-Type": "application/json",
                 "Authorization": f"Bearer {self._api_key}",
+                # 部分中转端点挂在 Cloudflare 后，会拦截 Python-urllib 默认 UA（1010）
+                "User-Agent": "lingxi-study-agent/1.0",
             },
             method="POST",
         )
