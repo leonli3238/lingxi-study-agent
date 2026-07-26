@@ -12,9 +12,9 @@ AGENT.md — 智能组题与学情分析 Agent
 掌握度	mastery	0~1 数值，由答题记录按知识点聚合得出
 学情报告	LearningReport	某学生的知识点掌握度总览 + 薄弱点 + 建议
 3. 当前阶段范围（护栏）
-要做（MVP）
+要做
 ●JSON 文件作为题库与答题记录存储（不接数据库）
-●基于规则的组题：按「知识点 + 难度 + 题量」约束抽题
+●基于规则的组题：按「知识点 + 难度 + 题量」约束抽题；错题重练；薄弱点个性化组题
 ●学情分析：按知识点统计正确率 → 计算掌握度 → 分级（薄弱/一般/掌握）
 ●CLI 交互入口
 明确不做（除非用户明确要求，否则不要实现）
@@ -101,6 +101,8 @@ pytest -q                # 运行测试
 python -m src.cli --help # CLI 入口
 python -m src.cli assemble --count 5 --seed 42  # 组卷示例（--knowledge-point/--difficulty 可重复指定）
 python -m src.cli report --student s-001        # 学情报告示例（--attempts/--out 可选）
+python -m src.cli retry --student s-001         # 错题重练（--count 可选，默认全部错题）
+python -m src.cli personalized --student s-001 --count 5  # 薄弱点个性化组题
 
 8. 编码规范
 ●全部公开函数加类型注解
@@ -119,8 +121,8 @@ python -m src.cli report --student s-001        # 学情报告示例（--attempt
 10. 迭代路线图
 ●M1（已完成 2026-07-25）：题库 JSON 存储 + 规则组题 CLI（按知识点/难度/题量）
 ●M2（已完成 2026-07-26）：学情分析 CLI（读答题记录 → 输出 LearningReport）
-●M3（当前）：组题策略升级（错题重练、按学生薄弱点个性化出题）
-●M4：接入 LLM 生成题目 / 自动标注知识点
+●M3（已完成 2026-07-26）：组题策略升级（错题重练 retry、按学生薄弱点个性化出题 personalized）
+●M4（当前）：接入 LLM 生成题目 / 自动标注知识点
 ●M5：Web API 与简单界面、数据库持久化
 每完成一个里程碑，更新本节状态、在第 3 节调整范围护栏，并同步更新 README.md（第 9 节规则 6）。
 

@@ -132,3 +132,56 @@ def test_report_missing_attempts_file(data_file, tmp_path, capsys):
     )
     assert code == 1
     assert "不存在" in capsys.readouterr().err
+
+
+def test_retry_prints_wrong_questions(data_file, attempts_file, capsys):
+    code = main(
+        ["retry", "--student", "s-001", "--data", str(data_file), "--attempts", str(attempts_file)]
+    )
+    assert code == 0
+    out = capsys.readouterr().out
+    assert "共 1 题" in out  # attempts_file 中 s-001 仅 q-002 错
+    assert "q-002" in out
+
+
+def test_retry_no_wrong_questions(data_file, tmp_path, capsys):
+    items = [
+        {"student_id": "s-001", "question_id": "q-001", "given_answer": "A", "correct": True, "timestamp": "2026-07-25T10:00:00"},
+    ]
+    path = tmp_path / "attempts.json"
+    path.write_text(json.dumps(items, ensure_ascii=False), encoding="utf-8")
+    code = main(["retry", "--student", "s-001", "--data", str(data_file), "--attempts", str(path)])
+    assert code == 0
+    assert "没有错题" in capsys.readouterr().out
+
+
+def test_personalized_prints_paper(data_file, attempts_file, capsys):
+    code = main(
+        [
+            "personalized",
+            "--student", "s-001",
+            "--count", "2",
+            "--seed", "1",
+            "--data", str(data_file),
+            "--attempts", str(attempts_file),
+        ]
+    )
+    assert code == 0
+    out = capsys.readouterr().out
+    assert "共 2 题" in out
+    # s-001 在韦达定理 2 题对 1（50% 薄弱），应优先出韦达定理
+    assert "一元二次方程-韦达定理" in out
+
+
+def test_personalized_no_attempts_for_student(data_file, attempts_file, capsys):
+    code = main(
+        [
+            "personalized",
+            "--student", "s-999",
+            "--count", "2",
+            "--data", str(data_file),
+            "--attempts", str(attempts_file),
+        ]
+    )
+    assert code == 1
+    assert "无答题记录" in capsys.readouterr().err

@@ -5,6 +5,8 @@
     python -m src.cli assemble --count 5 --knowledge-point 一元二次方程-韦达定理 \
         --difficulty 2 --difficulty 3 --seed 42 --out paper.json
     python -m src.cli report --student s-001
+    python -m src.cli retry --student s-001
+    python -m src.cli personalized --student s-001 --count 5
 """
 from __future__ import annotations
 
@@ -12,7 +14,12 @@ import argparse
 import sys
 
 from src.analytics import build_report
-from src.assemble import InsufficientQuestionsError, assemble
+from src.assemble import (
+    InsufficientQuestionsError,
+    assemble,
+    assemble_personalized,
+    assemble_retry,
+)
 from src.models import LearningReport, Paper
 from src.repository import load_attempts, load_questions, save_paper, save_report
 
@@ -54,6 +61,32 @@ def build_parser() -> argparse.ArgumentParser:
         "--attempts", default="data/attempts.json", help="答题记录 JSON 路径"
     )
     p_report.add_argument("--out", default=None, help="报告 JSON 输出路径（可选）")
+
+    p_retry = subparsers.add_parser("retry", help="错题重练：抽取该学生做错的题组卷")
+    p_retry.add_argument("--student", required=True, help="学生 ID（如 s-001）")
+    p_retry.add_argument(
+        "--count", type=int, default=None, help="题量（不指定则收录全部错题）"
+    )
+    p_retry.add_argument("--seed", type=int, default=None, help="随机种子（复现用）")
+    p_retry.add_argument("--data", default="data/questions.json", help="题库 JSON 路径")
+    p_retry.add_argument(
+        "--attempts", default="data/attempts.json", help="答题记录 JSON 路径"
+    )
+    p_retry.add_argument("--out", default=None, help="试卷 JSON 输出路径（可选）")
+    p_retry.add_argument("--title", default="错题重练", help="试卷标题")
+
+    p_pers = subparsers.add_parser(
+        "personalized", help="按薄弱点个性化组题（薄弱知识点优先）"
+    )
+    p_pers.add_argument("--student", required=True, help="学生 ID（如 s-001）")
+    p_pers.add_argument("--count", type=int, required=True, help="题量（≥1）")
+    p_pers.add_argument("--seed", type=int, default=None, help="随机种子（复现用）")
+    p_pers.add_argument("--data", default="data/questions.json", help="题库 JSON 路径")
+    p_pers.add_argument(
+        "--attempts", default="data/attempts.json", help="答题记录 JSON 路径"
+    )
+    p_pers.add_argument("--out", default=None, help="试卷 JSON 输出路径（可选）")
+    p_pers.add_argument("--title", default="个性化练习", help="试卷标题")
     return parser
 
 
@@ -139,6 +172,43 @@ def main(argv: list[str] | None = None) -> int:
         if args.out:
             save_report(report, args.out)
             print(f"\n报告已保存至 {args.out}")
+
+    elif args.command in ("retry", "personalized"):
+        try:
+            questions = load_questions(args.data)
+            attempts = load_attempts(args.attempts)
+            if args.command == "retry":
+                paper = assemble_retry(
+                    questions,
+                    attempts,
+                    student_id=args.student,
+                    count=args.count,
+                    seed=args.seed,
+                    title=args.title,
+                )
+            else:
+                paper = assemble_personalized(
+                    questions,
+                    attempts,
+                    student_id=args.student,
+                    count=args.count,
+                    seed=args.seed,
+                    title=args.title,
+                )
+        except FileNotFoundError as exc:
+            print(f"错误：文件不存在：{exc.filename}", file=sys.stderr)
+            return 1
+        except (InsufficientQuestionsError, ValueError) as exc:
+            print(f"错误：{exc}", file=sys.stderr)
+            return 1
+
+        if args.command == "retry" and not paper.questions:
+            print(f"学生 {args.student} 当前没有错题，无需重练。")
+            return 0
+        print(format_paper(paper))
+        if args.out:
+            save_paper(paper, args.out)
+            print(f"\n试卷已保存至 {args.out}")
     return 0
 
 
