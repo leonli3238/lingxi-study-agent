@@ -1,12 +1,12 @@
 """llm.py 测试（M4）：prompt 构造与响应解析均为纯函数，离线可测；LLM 调用用 stub。"""
 from __future__ import annotations
 
-from dataclasses import dataclass
-
 import pytest
 
 from src.llm import (
+    AnthropicChatClient,
     LLMError,
+    OpenAIChatClient,
     build_generate_prompt,
     build_tag_prompt,
     call_llm,
@@ -15,6 +15,7 @@ from src.llm import (
     next_question_id,
     parse_dotenv,
     parse_generated_questions,
+    parse_openai_response,
     parse_tag_response,
     tag_knowledge_point,
 )
@@ -27,58 +28,89 @@ VALID_ITEM = {
 }
 
 
-# ---------- stub 客户端（模拟 anthropic SDK 的最小接口） ----------
+# ---------- stub 客户端（实现 LLMClient 协议 complete(prompt, model)） ----------
 
-@dataclass
-class _TextBlock:
-    text: str
-    type: str = "text"
-
-
-class StubMessages:
+class StubClient:
     def __init__(self, reply: str):
         self.reply = reply
         self.calls: list[dict] = []
 
-    def create(self, **kwargs):
-        self.calls.append(kwargs)
-
-        class _Msg:
-            content = [_TextBlock(self.reply)]
-
-        return _Msg()
-
-
-class StubClient:
-    def __init__(self, reply: str):
-        self.messages = StubMessages(reply)
+    def complete(self, prompt: str, model: str) -> str:
+        self.calls.append({"prompt": prompt, "model": model})
+        return self.reply
 
 
 class TestDotenvAndClient:
     def test_parse_dotenv_basic(self):
         env = parse_dotenv(
-            "# 注释\nDEEPSEEK_API_KEY=sk-test\n\nDEEPSEEK_MODEL='deepseek-v4-flash'\nBAD_LINE\n"
+            "# 注释\nLLM_API_KEY=sk-test\n\nLLM_MODEL='deepseek-v4-flash'\nBAD_LINE\n"
         )
         assert env == {
-            "DEEPSEEK_API_KEY": "sk-test",
-            "DEEPSEEK_MODEL": "deepseek-v4-flash",
+            "LLM_API_KEY": "sk-test",
+            "LLM_MODEL": "deepseek-v4-flash",
         }
+
+    def _clear_llm_env(self, monkeypatch):
+        for name in ("API_KEY", "MODEL", "BASE_URL", "PROTOCOL"):
+            monkeypatch.delenv(f"LLM_{name}", raising=False)
+            monkeypatch.delenv(f"DEEPSEEK_{name}", raising=False)
 
     def test_make_client_without_key_raises(self, monkeypatch, tmp_path):
         monkeypatch.chdir(tmp_path)  # 无 .env 的目录
-        monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
-        with pytest.raises(LLMError, match="DEEPSEEK_API_KEY"):
+        self._clear_llm_env(monkeypatch)
+        with pytest.raises(LLMError, match="LLM_API_KEY"):
             make_client()
 
-    def test_make_client_reads_dotenv(self, monkeypatch, tmp_path):
+    def test_make_client_reads_dotenv_anthropic(self, monkeypatch, tmp_path):
         monkeypatch.chdir(tmp_path)
-        monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
+        self._clear_llm_env(monkeypatch)
         (tmp_path / ".env").write_text(
-            "DEEPSEEK_API_KEY=sk-from-dotenv\n", encoding="utf-8"
+            "LLM_API_KEY=sk-from-dotenv\n", encoding="utf-8"
         )
         client = make_client()
-        assert client.api_key == "sk-from-dotenv"
-        assert "deepseek" in str(client.base_url)
+        assert isinstance(client, AnthropicChatClient)  # 默认 anthropic 协议
+
+    def test_make_client_openai_protocol(self, monkeypatch, tmp_path):
+        monkeypatch.chdir(tmp_path)
+        self._clear_llm_env(monkeypatch)
+        (tmp_path / ".env").write_text(
+            "LLM_PROTOCOL=openai\nLLM_API_KEY=sk-x\nLLM_BASE_URL=https://api.deepseek.com/v1\n",
+            encoding="utf-8",
+        )
+        client = make_client()
+        assert isinstance(client, OpenAIChatClient)
+
+    def test_make_client_legacy_deepseek_vars(self, monkeypatch, tmp_path):
+        monkeypatch.chdir(tmp_path)
+        self._clear_llm_env(monkeypatch)
+        (tmp_path / ".env").write_text(
+            "DEEPSEEK_API_KEY=sk-legacy\n", encoding="utf-8"
+        )
+        client = make_client()  # 旧变量名向后兼容
+        assert isinstance(client, AnthropicChatClient)
+
+    def test_make_client_unknown_protocol_raises(self, monkeypatch, tmp_path):
+        monkeypatch.chdir(tmp_path)
+        self._clear_llm_env(monkeypatch)
+        (tmp_path / ".env").write_text(
+            "LLM_PROTOCOL=grpc\nLLM_API_KEY=sk-x\n", encoding="utf-8"
+        )
+        with pytest.raises(LLMError, match="LLM_PROTOCOL"):
+            make_client()
+
+
+class TestParseOpenAIResponse:
+    def test_valid(self):
+        data = {"choices": [{"message": {"content": "hello"}}]}
+        assert parse_openai_response(data) == "hello"
+
+    def test_missing_choices_raises(self):
+        with pytest.raises(LLMError, match="格式异常"):
+            parse_openai_response({"error": "oops"})
+
+    def test_empty_content_raises(self):
+        with pytest.raises(LLMError, match="文本内容"):
+            parse_openai_response({"choices": [{"message": {"content": ""}}]})
 
 
 class TestNextQuestionId:
@@ -185,10 +217,10 @@ class TestParseTagResponse:
 
 
 class TestIOWithStub:
-    def test_call_llm_joins_text_blocks(self):
+    def test_call_llm_passes_prompt(self):
         client = StubClient("hello")
         assert call_llm(client, "hi") == "hello"
-        assert client.messages.calls[0]["messages"][0]["content"] == "hi"
+        assert client.calls[0]["prompt"] == "hi"
 
     def test_generate_questions_end_to_end(self):
         import json

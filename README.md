@@ -4,7 +4,7 @@
 
 > 开发协作规范与数据 schema 以 [AGENT.md](AGENT.md) 为唯一事实来源；本 README 面向使用者，每次版本更新时同步维护。
 
-**当前版本：v_6（LLM 切换为 DeepSeek）**（2026-07-26）— 路线图 M1~M5 全部完成 🎉
+**当前版本：v_7（LLM 供应商可配置）**（2026-07-26）— 路线图 M1~M5 全部完成 🎉
 
 ## 功能特性
 
@@ -17,7 +17,7 @@
 - 学情分析报告：按知识点统计正确率 → 掌握度（0~1）→ 分级（薄弱 < 0.6 ≤ 一般 < 0.8 ≤ 掌握），并输出薄弱点与练习建议
 - **错题重练**（`retry`）：抽取学生做错的题组卷（以每题最近一次作答为准，订正对了不再算错题）
 - **个性化组题**（`personalized`）：掌握度最低的薄弱知识点优先出题，不足时自动补足
-- **LLM 生成题目**（`generate`）：调用 DeepSeek 按知识点/难度生成选择题，校验格式后追加进题库
+- **LLM 生成题目**（`generate`）：按知识点/难度生成选择题，校验格式后追加进题库；**供应商可配置**（DeepSeek/Claude/Ollama 等，改 `.env` 即可切换）
 - **LLM 标注知识点**（`tag`）：给一段题干，从题库现有知识点中选出最匹配的一个
 - **Web API 与界面**（`serve`）：浏览器里组卷、在线作答（服务端判分）、查看学情报告、错题重练、个性化组题
 - 默认打印人类可读文本；`--out` 可另存为 JSON
@@ -135,10 +135,19 @@ python -m src.cli personalized --student s-001 --count 5 --seed 42
 
 ### LLM 生成题目 / 标注知识点
 
-需先在项目根目录创建 `.env` 并填入 DeepSeek API Key（仅这两个命令需要；模板见 [.env.example](.env.example)）：
+需先在项目根目录创建 `.env` 并填入 LLM API 配置（仅这两个命令需要；模板见 [.env.example](.env.example)）：
 
 ```bash
-cp .env.example .env   # 然后在 .env 中填入 DEEPSEEK_API_KEY
+cp .env.example .env   # 然后在 .env 中填入 LLM_API_KEY
+```
+
+**供应商无关**：支持 `anthropic` 与 `openai` 两种协议，覆盖 DeepSeek、Claude、通义、Kimi、GLM、本地 Ollama 等主流服务。换模型只改 `.env` 四行配置，零代码改动：
+
+```ini
+LLM_PROTOCOL=anthropic                            # anthropic 或 openai
+LLM_API_KEY=sk-xxx
+LLM_MODEL=deepseek-v4-flash
+LLM_BASE_URL=https://api.deepseek.com/anthropic
 ```
 
 ```bash
@@ -149,7 +158,7 @@ python -m src.cli tag --stem "方程 x^2 - 5x + 6 = 0 的两根之和是？"
 
 - `generate`：生成的题目经过严格校验（4 个选项、A.~D. 前缀、答案合法）后追加进题库；id 由本地按 `q-XXX` 顺延分配，不信任 LLM
 - `tag`：只从题库现有知识点中选择，输出知识点名称
-- 模型默认 `deepseek-v4-flash`，可用 `--model` 或 `.env` 中 `DEEPSEEK_MODEL` 覆盖
+- 模型默认取 `.env` 中 `LLM_MODEL`，也可用 `--model` 临时覆盖
 
 ### Web API 与简单界面
 
@@ -228,5 +237,6 @@ pytest -q        # 运行全部测试
 - [x] **M4**：接入 LLM 生成题目 / 自动标注知识点（2026-07-26 完成，v_4）
 - [x] **M5**：Web API 与简单界面、SQLite 数据库持久化（2026-07-26 完成，v_5）
 - [x] **v_6**：LLM 供应商切换为 DeepSeek（deepseek-v4-flash，密钥走 `.env`）（2026-07-26 完成）
+- [x] **v_7**：LLM 供应商可配置（anthropic/openai 双协议，改 `.env` 零代码换模型）（2026-07-26 完成）
 
 M1~M5 全部完成。

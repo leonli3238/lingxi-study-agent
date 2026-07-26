@@ -1,27 +1,35 @@
-"""LLM 生成题目与自动标注知识点（M4；v_6 起接入 DeepSeek）。
+"""LLM 生成题目与自动标注知识点（M4；v_6 接入 DeepSeek；v_7 起供应商可配置）。
 
 分层约定（AGENT.md 第 5 节）：
 - prompt 构造与响应解析是**纯函数**，可离线单测
 - 网络调用（call_llm / generate_questions / tag_knowledge_point）属 IO 层，
   client 通过参数注入，便于测试时 mock
 
-密钥与模型配置从项目根目录 .env 文件读取（DEEPSEEK_API_KEY / DEEPSEEK_MODEL /
-DEEPSEEK_BASE_URL），已有同名环境变量优先。DeepSeek 提供 Anthropic 兼容端点，
-因此仍使用 anthropic SDK，仅更换 base_url 与密钥。
+供应商无关设计（v_7）：任何模型服务只要暴露 Anthropic 兼容或 OpenAI 兼容
+（/chat/completions）两种协议之一即可接入，全部在 .env 中配置，换模型零代码改动：
+    LLM_PROTOCOL  anthropic | openai（默认 anthropic）
+    LLM_API_KEY   密钥
+    LLM_MODEL     模型名
+    LLM_BASE_URL  API 端点
+已有同名环境变量优先于 .env；旧的 DEEPSEEK_* 变量仍被识别（向后兼容）。
 """
 from __future__ import annotations
 
 import json
 import os
 import re
+import urllib.error
+import urllib.request
 from pathlib import Path
 from typing import Any, Protocol
 
 from src.models import Question
 
-DEFAULT_BASE_URL = "https://api.deepseek.com/anthropic"
+FALLBACK_PROTOCOL = "anthropic"
+FALLBACK_BASE_URL = "https://api.deepseek.com/anthropic"
 FALLBACK_MODEL = "deepseek-v4-flash"
 MAX_TOKENS = 2048
+TIMEOUT_SECONDS = 300
 
 
 def parse_dotenv(text: str) -> dict[str, str]:
@@ -50,10 +58,15 @@ def load_dotenv(path: str | Path = ".env") -> None:
         os.environ.setdefault(key, value)
 
 
+def _config(name: str, fallback: str | None = None) -> str | None:
+    """读取 LLM_<name>，缺失时依次回退 DEEPSEEK_<name>（兼容 v_6）、fallback。"""
+    return os.environ.get(f"LLM_{name}") or os.environ.get(f"DEEPSEEK_{name}") or fallback
+
+
 def default_model() -> str:
-    """当前默认模型：.env/环境变量 DEEPSEEK_MODEL，缺省 deepseek-v4-flash。"""
+    """当前默认模型：.env/环境变量 LLM_MODEL（或旧名 DEEPSEEK_MODEL）。"""
     load_dotenv()
-    return os.environ.get("DEEPSEEK_MODEL", FALLBACK_MODEL)
+    return _config("MODEL", FALLBACK_MODEL)  # type: ignore[return-value]
 
 
 DEFAULT_MODEL = default_model()
@@ -64,45 +77,109 @@ class LLMError(Exception):
 
 
 class LLMClient(Protocol):
-    """LLM 客户端协议：仅依赖 messages.create（与 anthropic SDK 对齐，便于 mock）。"""
+    """LLM 客户端协议：一个方法 complete(prompt, model) → 文本，便于 mock 与换供应商。"""
 
-    messages: Any
+    def complete(self, prompt: str, model: str) -> str: ...
 
 
-def make_client() -> Any:
-    """创建 DeepSeek 客户端（Anthropic 兼容端点，密钥读 .env 的 DEEPSEEK_API_KEY）。
+class AnthropicChatClient:
+    """Anthropic 协议客户端（Anthropic 官方 API 及各家的 Anthropic 兼容端点）。"""
 
-    延迟导入：仅在真正调用 LLM 的命令中才需要安装 anthropic / 配置密钥。
+    def __init__(self, api_key: str, base_url: str):
+        try:
+            import anthropic
+        except ImportError as exc:  # pragma: no cover
+            raise LLMError("未安装 anthropic 库，请先 pip install -r requirements.txt") from exc
+        try:
+            self._client = anthropic.Anthropic(api_key=api_key, base_url=base_url)
+        except Exception as exc:
+            raise LLMError(f"创建 Anthropic 协议客户端失败：{exc}") from exc
+
+    def complete(self, prompt: str, model: str) -> str:
+        try:
+            message = self._client.messages.create(
+                model=model,
+                max_tokens=MAX_TOKENS,
+                messages=[{"role": "user", "content": prompt}],
+            )
+        except Exception as exc:
+            raise LLMError(f"LLM 调用失败：{exc}") from exc
+        parts = [
+            block.text for block in message.content if getattr(block, "type", "") == "text"
+        ]
+        if not parts:
+            raise LLMError("LLM 响应不含文本内容")
+        return "".join(parts)
+
+
+class OpenAIChatClient:
+    """OpenAI 兼容协议客户端（/chat/completions；DeepSeek、通义、Kimi、GLM、Ollama 等通用）。
+
+    用标准库 urllib 实现，不额外引入 openai 依赖（AGENT.md 第 4 节）。
     """
+
+    def __init__(self, api_key: str, base_url: str):
+        self._api_key = api_key
+        self._base_url = base_url.rstrip("/")
+
+    def complete(self, prompt: str, model: str) -> str:
+        payload = json.dumps(
+            {
+                "model": model,
+                "max_tokens": MAX_TOKENS,
+                "messages": [{"role": "user", "content": prompt}],
+            },
+            ensure_ascii=False,
+        ).encode("utf-8")
+        request = urllib.request.Request(
+            f"{self._base_url}/chat/completions",
+            data=payload,
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {self._api_key}",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode("utf-8", errors="replace")[:500]
+            raise LLMError(f"LLM 调用失败：HTTP {exc.code} {detail}") from exc
+        except Exception as exc:
+            raise LLMError(f"LLM 调用失败：{exc}") from exc
+        return parse_openai_response(data)
+
+
+def parse_openai_response(data: Any) -> str:
+    """从 OpenAI 兼容响应中提取文本（纯函数）。"""
     try:
-        import anthropic
-    except ImportError as exc:  # pragma: no cover
-        raise LLMError("未安装 anthropic 库，请先 pip install -r requirements.txt") from exc
+        content = data["choices"][0]["message"]["content"]
+    except (KeyError, IndexError, TypeError) as exc:
+        raise LLMError(f"OpenAI 兼容响应格式异常：{str(data)[:300]}") from exc
+    if not isinstance(content, str) or not content:
+        raise LLMError("LLM 响应不含文本内容")
+    return content
+
+
+def make_client() -> LLMClient:
+    """按 .env 配置创建 LLM 客户端（协议/密钥/端点均可配置，换模型零代码改动）。"""
     load_dotenv()
-    api_key = os.environ.get("DEEPSEEK_API_KEY")
+    api_key = _config("API_KEY")
     if not api_key:
-        raise LLMError("未配置 DEEPSEEK_API_KEY，请在项目根目录 .env 文件中填入")
-    base_url = os.environ.get("DEEPSEEK_BASE_URL", DEFAULT_BASE_URL)
-    try:
-        return anthropic.Anthropic(api_key=api_key, base_url=base_url)
-    except Exception as exc:
-        raise LLMError(f"创建 DeepSeek 客户端失败：{exc}") from exc
+        raise LLMError("未配置 LLM_API_KEY，请在项目根目录 .env 文件中填入")
+    protocol = (_config("PROTOCOL", FALLBACK_PROTOCOL) or "").strip().lower()
+    base_url = _config("BASE_URL", FALLBACK_BASE_URL)  # type: ignore[assignment]
+    if protocol == "anthropic":
+        return AnthropicChatClient(api_key, base_url)
+    if protocol == "openai":
+        return OpenAIChatClient(api_key, base_url)
+    raise LLMError(f"不支持的 LLM_PROTOCOL：{protocol!r}（可选 anthropic / openai）")
 
 
 def call_llm(client: LLMClient, prompt: str, model: str = DEFAULT_MODEL) -> str:
     """调用 LLM 返回纯文本（IO 层薄封装）。"""
-    try:
-        message = client.messages.create(
-            model=model,
-            max_tokens=MAX_TOKENS,
-            messages=[{"role": "user", "content": prompt}],
-        )
-    except Exception as exc:
-        raise LLMError(f"LLM 调用失败：{exc}") from exc
-    parts = [block.text for block in message.content if getattr(block, "type", "") == "text"]
-    if not parts:
-        raise LLMError("LLM 响应不含文本内容")
-    return "".join(parts)
+    return client.complete(prompt, model)
 
 
 # ---------- 生成题目：prompt 构造与解析（纯函数） ----------
