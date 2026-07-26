@@ -13,3 +13,6 @@ Thumbs.db
 
 # 本地生成的试卷输出（示例：python -m src.cli assemble --out paper.json）
 paper.json
+
+# SQLite 数据库（serve 命令生成，本地数据不入库）
+*.db

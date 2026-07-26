@@ -4,11 +4,11 @@
 
 > 开发协作规范与数据 schema 以 [AGENT.md](AGENT.md) 为唯一事实来源；本 README 面向使用者，每次版本更新时同步维护。
 
-**当前版本：v_4 / M4（LLM 生成与标注）已完成**（2026-07-26）
+**当前版本：v_5 / M5（Web API 与界面、SQLite 持久化）已完成**（2026-07-26）— 路线图 M1~M5 全部完成 🎉
 
 ## 功能特性
 
-- JSON 文件题库（[data/questions.json](data/questions.json)）与答题记录（[data/attempts.json](data/attempts.json)），零数据库依赖
+- JSON 文件题库（[data/questions.json](data/questions.json)）与答题记录（[data/attempts.json](data/attempts.json)）；Web 服务使用 SQLite 持久化（启动时自动从 JSON 导入）
 - 按约束组卷：
   - 题量 `--count`
   - 知识点 `--knowledge-point`（可多选，**每个指定知识点保证至少出 1 题**）
@@ -19,6 +19,7 @@
 - **个性化组题**（`personalized`）：掌握度最低的薄弱知识点优先出题，不足时自动补足
 - **LLM 生成题目**（`generate`）：调用 Claude 按知识点/难度生成选择题，校验格式后追加进题库
 - **LLM 标注知识点**（`tag`）：给一段题干，从题库现有知识点中选出最匹配的一个
+- **Web API 与界面**（`serve`）：浏览器里组卷、在线作答（服务端判分）、查看学情报告、错题重练、个性化组题
 - 默认打印人类可读文本；`--out` 可另存为 JSON
 - 约束不可满足 / 文件缺失时友好报错，exit code 为 1
 
@@ -146,6 +147,28 @@ python -m src.cli tag --stem "方程 x^2 - 5x + 6 = 0 的两根之和是？"
 - `tag`：只从题库现有知识点中选择，输出知识点名称
 - 可用 `--model` 指定模型（默认 `claude-sonnet-5`）
 
+### Web API 与简单界面
+
+```bash
+python -m src.cli serve                # http://127.0.0.1:8000/
+python -m src.cli serve --port 9000 --db data/lingxi.db
+```
+
+启动时将 JSON 题库导入 SQLite（题目按 id 覆盖更新；答题记录仅在空库时导入一次），之后所有读写走数据库。浏览器打开首页即可组卷、作答、看报告。
+
+REST API：
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/api/questions` | 全部题目 |
+| POST | `/api/assemble` | 组卷 `{count, knowledge_points?, difficulties?, seed?}` |
+| POST | `/api/attempts` | 提交作答 `{student_id, question_id, given_answer}`（**服务端判分**） |
+| GET | `/api/report/<student_id>` | 学情报告 |
+| POST | `/api/retry` | 错题重练 `{student_id, count?, seed?}` |
+| POST | `/api/personalized` | 个性化组题 `{student_id, count, seed?}` |
+
+出错时返回 `{"error": "..."}`，状态码 400（参数）/ 404（不存在）/ 422（业务约束不满足）。
+
 ## 题库格式
 
 `data/questions.json` 为 Question 对象数组（当前内置 13 道数学选择题，覆盖 3 个知识点、难度 1~5）：
@@ -170,13 +193,15 @@ python -m src.cli tag --stem "方程 x^2 - 5x + 6 = 0 的两根之和是？"
 ├── AGENT.md            # 开发协作规范与 schema（唯一事实来源）
 ├── CLAUDE.md           # AI 入口引导
 ├── README.md           # 本文件（面向使用者）
-├── data/               # JSON 题库与答题记录
+├── data/               # JSON 题库与答题记录（serve 生成的 *.db 不入库）
 ├── src/
 │   ├── models.py       # 数据模型（dataclasses）
 │   ├── repository.py   # JSON 读写（IO 层）
 │   ├── assemble.py     # 组题逻辑（纯函数）
 │   ├── analytics.py    # 学情分析逻辑（纯函数）
 │   ├── llm.py          # LLM 生成/标注（prompt 与解析为纯函数）
+│   ├── db.py           # SQLite 持久化（IO 层）
+│   ├── web.py          # Web API 与简单界面
 │   └── cli.py          # 命令行入口
 └── tests/              # pytest 测试
 ```
@@ -197,4 +222,6 @@ pytest -q        # 运行全部测试
 - [x] **M2**：学情分析 CLI（读答题记录 → 输出掌握度报告）（2026-07-26 完成，v_2）
 - [x] **M3**：组题策略升级（错题重练、按薄弱点个性化出题）（2026-07-26 完成，v_3）
 - [x] **M4**：接入 LLM 生成题目 / 自动标注知识点（2026-07-26 完成，v_4）
-- [ ] **M5**（当前）：Web API 与简单界面、数据库持久化
+- [x] **M5**：Web API 与简单界面、SQLite 数据库持久化（2026-07-26 完成，v_5）
+
+M1~M5 全部完成。

@@ -123,6 +123,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_tag.add_argument("--stem", required=True, help="题干文字")
     p_tag.add_argument("--model", default=DEFAULT_MODEL, help=f"LLM 模型，默认 {DEFAULT_MODEL}")
     p_tag.add_argument("--data", default="data/questions.json", help="题库 JSON 路径")
+
+    p_serve = subparsers.add_parser("serve", help="启动 Web API 与简单界面（SQLite 持久化）")
+    p_serve.add_argument("--host", default="127.0.0.1", help="监听地址，默认 127.0.0.1")
+    p_serve.add_argument("--port", type=int, default=8000, help="端口，默认 8000")
+    p_serve.add_argument("--db", default="data/lingxi.db", help="SQLite 数据库路径")
+    p_serve.add_argument("--data", default="data/questions.json", help="题库 JSON 路径（首次导入）")
+    p_serve.add_argument(
+        "--attempts", default="data/attempts.json", help="答题记录 JSON 路径（仅空库导入）"
+    )
     return parser
 
 
@@ -287,6 +296,21 @@ def main(argv: list[str] | None = None) -> int:
             return 1
 
         print(kp)
+
+    elif args.command == "serve":
+        from src.web import serve
+
+        try:
+            serve(
+                host=args.host,
+                port=args.port,
+                db_path=args.db,
+                questions_path=args.data,
+                attempts_path=args.attempts,
+            )
+        except FileNotFoundError as exc:
+            print(f"错误：文件不存在：{exc.filename}", file=sys.stderr)
+            return 1
     return 0
 
 
