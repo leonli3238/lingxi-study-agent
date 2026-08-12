@@ -3,7 +3,12 @@
     "id": "q-001",
     "subject": "math",
     "stem": "方程 x^2 - 5x + 6 = 0 的两根之和是？",
-    "options": ["A. 5", "B. -5", "C. 6", "D. -6"],
+    "options": [
+      "A. 5",
+      "B. -5",
+      "C. 6",
+      "D. -6"
+    ],
     "answer": "A",
     "knowledge_point": "一元二次方程-韦达定理",
     "difficulty": 2
@@ -12,7 +17,12 @@
     "id": "q-002",
     "subject": "math",
     "stem": "方程 x^2 - 5x + 6 = 0 的两根之积是？",
-    "options": ["A. -6", "B. 6", "C. 5", "D. -5"],
+    "options": [
+      "A. -6",
+      "B. 6",
+      "C. 5",
+      "D. -5"
+    ],
     "answer": "B",
     "knowledge_point": "一元二次方程-韦达定理",
     "difficulty": 2
@@ -21,7 +31,12 @@
     "id": "q-003",
     "subject": "math",
     "stem": "若 x1、x2 是方程 x^2 - 3x - 4 = 0 的两根，则 x1^2 + x2^2 的值是？",
-    "options": ["A. 1", "B. 9", "C. 17", "D. 25"],
+    "options": [
+      "A. 1",
+      "B. 9",
+      "C. 17",
+      "D. 25"
+    ],
     "answer": "C",
     "knowledge_point": "一元二次方程-韦达定理",
     "difficulty": 4
@@ -30,7 +45,12 @@
     "id": "q-004",
     "subject": "math",
     "stem": "若方程 x^2 + px + q = 0 的两根为 1 和 -3，则 p、q 的值分别是？",
-    "options": ["A. p=2, q=-3", "B. p=-2, q=-3", "C. p=2, q=3", "D. p=-2, q=3"],
+    "options": [
+      "A. p=2, q=-3",
+      "B. p=-2, q=-3",
+      "C. p=2, q=3",
+      "D. p=-2, q=3"
+    ],
     "answer": "A",
     "knowledge_point": "一元二次方程-韦达定理",
     "difficulty": 3
@@ -39,7 +59,12 @@
     "id": "q-005",
     "subject": "math",
     "stem": "方程 x^2 - 4 = 0 的根是？",
-    "options": ["A. x=2", "B. x=-2", "C. x=±2", "D. x=4"],
+    "options": [
+      "A. x=2",
+      "B. x=-2",
+      "C. x=±2",
+      "D. x=4"
+    ],
     "answer": "C",
     "knowledge_point": "一元二次方程-求根公式",
     "difficulty": 1
@@ -48,7 +73,12 @@
     "id": "q-006",
     "subject": "math",
     "stem": "方程 x^2 - 2x - 3 = 0 的根是？",
-    "options": ["A. x=3 或 x=-1", "B. x=-3 或 x=1", "C. x=3 或 x=1", "D. x=-3 或 x=-1"],
+    "options": [
+      "A. x=3 或 x=-1",
+      "B. x=-3 或 x=1",
+      "C. x=3 或 x=1",
+      "D. x=-3 或 x=-1"
+    ],
     "answer": "A",
     "knowledge_point": "一元二次方程-求根公式",
     "difficulty": 2
@@ -57,7 +87,12 @@
     "id": "q-007",
     "subject": "math",
     "stem": "用求根公式解方程 2x^2 - 4x + 1 = 0 时，判别式 Δ 的值是？",
-    "options": ["A. 8", "B. 24", "C. 4", "D. 0"],
+    "options": [
+      "A. 8",
+      "B. 24",
+      "C. 4",
+      "D. 0"
+    ],
     "answer": "A",
     "knowledge_point": "一元二次方程-求根公式",
     "difficulty": 3
@@ -66,7 +101,12 @@
     "id": "q-008",
     "subject": "math",
     "stem": "关于 x 的方程 x^2 + 2x + m = 0 有两个相等的实数根，则 m 的值是？",
-    "options": ["A. -1", "B. 0", "C. 1", "D. 2"],
+    "options": [
+      "A. -1",
+      "B. 0",
+      "C. 1",
+      "D. 2"
+    ],
     "answer": "C",
     "knowledge_point": "一元二次方程-求根公式",
     "difficulty": 4
@@ -75,7 +115,12 @@
     "id": "q-009",
     "subject": "math",
     "stem": "关于 x 的一元二次方程 kx^2 - 2x - 1 = 0 有两个不相等的实数根，则 k 的取值范围是？",
-    "options": ["A. k > -1", "B. k > -1 且 k ≠ 0", "C. k ≥ -1", "D. k < -1"],
+    "options": [
+      "A. k > -1",
+      "B. k > -1 且 k ≠ 0",
+      "C. k ≥ -1",
+      "D. k < -1"
+    ],
     "answer": "B",
     "knowledge_point": "一元二次方程-求根公式",
     "difficulty": 5
@@ -84,7 +129,12 @@
     "id": "q-010",
     "subject": "math",
     "stem": "抛物线 y = x^2 的开口方向是？",
-    "options": ["A. 向上", "B. 向下", "C. 向左", "D. 向右"],
+    "options": [
+      "A. 向上",
+      "B. 向下",
+      "C. 向左",
+      "D. 向右"
+    ],
     "answer": "A",
     "knowledge_point": "二次函数-图像性质",
     "difficulty": 1
@@ -93,7 +143,12 @@
     "id": "q-011",
     "subject": "math",
     "stem": "抛物线 y = (x - 1)^2 + 2 的顶点坐标是？",
-    "options": ["A. (1, 2)", "B. (-1, 2)", "C. (1, -2)", "D. (-1, -2)"],
+    "options": [
+      "A. (1, 2)",
+      "B. (-1, 2)",
+      "C. (1, -2)",
+      "D. (-1, -2)"
+    ],
     "answer": "A",
     "knowledge_point": "二次函数-图像性质",
     "difficulty": 2
@@ -102,7 +157,12 @@
     "id": "q-012",
     "subject": "math",
     "stem": "二次函数 y = x^2 - 4x + 3 的图像与 x 轴的交点个数是？",
-    "options": ["A. 0 个", "B. 1 个", "C. 2 个", "D. 3 个"],
+    "options": [
+      "A. 0 个",
+      "B. 1 个",
+      "C. 2 个",
+      "D. 3 个"
+    ],
     "answer": "C",
     "knowledge_point": "二次函数-图像性质",
     "difficulty": 3
@@ -111,9 +171,1498 @@
     "id": "q-013",
     "subject": "math",
     "stem": "二次函数 y = x^2 - 2x - 3 的最小值是？",
-    "options": ["A. -3", "B. -4", "C. -2", "D. 0"],
+    "options": [
+      "A. -3",
+      "B. -4",
+      "C. -2",
+      "D. 0"
+    ],
     "answer": "B",
     "knowledge_point": "二次函数-图像性质",
     "difficulty": 4
+  },
+  {
+    "id": "q-014",
+    "subject": "math",
+    "stem": "在一个直角三角形中，两条直角边的长度相差4，斜边长为20。这个直角三角形的面积是多少？",
+    "options": [
+      "A. 84",
+      "B. 96",
+      "C. 120",
+      "D. 192"
+    ],
+    "answer": "B",
+    "knowledge_point": "勾股定理",
+    "difficulty": 3
+  },
+  {
+    "id": "q-015",
+    "subject": "math",
+    "stem": "一个三角形的三边长分别为13、14、15，则这个三角形是（　　）。",
+    "options": [
+      "A. 锐角三角形",
+      "B. 直角三角形",
+      "C. 钝角三角形",
+      "D. 无法确定"
+    ],
+    "answer": "A",
+    "knowledge_point": "勾股定理",
+    "difficulty": 3
+  },
+  {
+    "id": "q-016",
+    "subject": "math",
+    "stem": "某矩形展板的对角线长为29 cm，一边长为20 cm，则该展板的面积为（　　）。",
+    "options": [
+      "A. 400 cm²",
+      "B. 420 cm²",
+      "C. 440 cm²",
+      "D. 580 cm²"
+    ],
+    "answer": "B",
+    "knowledge_point": "勾股定理",
+    "difficulty": 3
+  },
+  {
+    "id": "q-017",
+    "subject": "math",
+    "stem": "在平面直角坐标系中，点A的坐标为(-3，4)，点B的坐标为(2，16)，则线段AB的长度为（　　）。",
+    "options": [
+      "A. 11",
+      "B. 12",
+      "C. 13",
+      "D. 17"
+    ],
+    "answer": "C",
+    "knowledge_point": "勾股定理",
+    "difficulty": 3
+  },
+  {
+    "id": "q-018",
+    "subject": "math",
+    "stem": "已知一元二次方程 x²-7x+10=0 的两个根分别为 x₁、x₂，则 x₁+x₂ 的值为（ ）",
+    "options": [
+      "A. 7",
+      "B. -7",
+      "C. 10",
+      "D. -10"
+    ],
+    "answer": "A",
+    "knowledge_point": "一元二次方程-韦达定理",
+    "difficulty": 1
+  },
+  {
+    "id": "q-019",
+    "subject": "math",
+    "stem": "已知一元二次方程 2x²+3x-4=0 的两个根分别为 m、n，则 mn 的值为（ ）",
+    "options": [
+      "A. 2",
+      "B. -2",
+      "C. 3/2",
+      "D. -3/2"
+    ],
+    "answer": "B",
+    "knowledge_point": "一元二次方程-韦达定理",
+    "difficulty": 1
+  },
+  {
+    "id": "q-020",
+    "subject": "math",
+    "stem": "已知一元二次方程 x²-7x+10=0 的两个根分别为 m、n，则 m²n+mn² 的值为（　　）",
+    "options": [
+      "A. 17",
+      "B. 35",
+      "C. 70",
+      "D. 100"
+    ],
+    "answer": "C",
+    "knowledge_point": "一元二次方程-韦达定理",
+    "difficulty": 2
+  },
+  {
+    "id": "q-021",
+    "subject": "math",
+    "stem": "若关于 x 的方程 x²+(k-1)x+k=0 的两个实数根互为相反数，则 k 的值为（　　）",
+    "options": [
+      "A. -1",
+      "B. 0",
+      "C. 1",
+      "D. 2"
+    ],
+    "answer": "C",
+    "knowledge_point": "一元二次方程-韦达定理",
+    "difficulty": 2
+  },
+  {
+    "id": "q-022",
+    "subject": "math",
+    "stem": "关于x的一元二次方程x²－(m＋2)x＋2m－1＝0的两个实数根分别为α，β，且满足(α－1)(β－1)＝4，则m的值为",
+    "options": [
+      "A. 2",
+      "B. 4",
+      "C. 6",
+      "D. 8"
+    ],
+    "answer": "C",
+    "knowledge_point": "一元二次方程-韦达定理",
+    "difficulty": 3
+  },
+  {
+    "id": "q-023",
+    "subject": "math",
+    "stem": "已知α，β是方程2x²－7x＋3＝0的两个根，则1/(α－1)＋1/(β－1)的值为",
+    "options": [
+      "A. －3/2",
+      "B. －2/3",
+      "C. 2/3",
+      "D. 3/2"
+    ],
+    "answer": "A",
+    "knowledge_point": "一元二次方程-韦达定理",
+    "difficulty": 3
+  },
+  {
+    "id": "q-024",
+    "subject": "math",
+    "stem": "已知关于 x 的方程 x²－6x＋k＝0 有两个不相等的实根 α、β，且 α≠1，β≠1。若｜1/(α－1)－1/(β－1)｜＝2，则所有符合条件的实数 k 的值之和为（　）",
+    "options": [
+      "A. 5",
+      "B. 8",
+      "C. 9",
+      "D. 10"
+    ],
+    "answer": "C",
+    "knowledge_point": "一元二次方程-韦达定理",
+    "difficulty": 4
+  },
+  {
+    "id": "q-025",
+    "subject": "math",
+    "stem": "设 α、β 是方程 x²－px＋q＝0 的两个非零实根。若 α＋1/β 和 β＋1/α 恰好是方程 x²－5x＋6＝0 的两个根，则所有可能的 q 值之和为（　）",
+    "options": [
+      "A. 2",
+      "B. 4",
+      "C. 6",
+      "D. 2√3"
+    ],
+    "answer": "B",
+    "knowledge_point": "一元二次方程-韦达定理",
+    "difficulty": 4
+  },
+  {
+    "id": "q-026",
+    "subject": "math",
+    "stem": "用求根公式解方程 x²-6x+5=0，其中 a=1，b=-6，c=5。代入公式后，正确的是（ ）",
+    "options": [
+      "A. x=(6±√16)/2",
+      "B. x=(-6±√16)/2",
+      "C. x=(6±√36)/2",
+      "D. x=(6±√16)/(-2)"
+    ],
+    "answer": "A",
+    "knowledge_point": "一元二次方程-求根公式",
+    "difficulty": 1
+  },
+  {
+    "id": "q-027",
+    "subject": "math",
+    "stem": "方程 2x²+3x-2=0 的两个根是（ ）",
+    "options": [
+      "A. x₁=1/2，x₂=-2",
+      "B. x₁=-1/2，x₂=2",
+      "C. x₁=1，x₂=-2",
+      "D. x₁=-1，x₂=2"
+    ],
+    "answer": "A",
+    "knowledge_point": "一元二次方程-求根公式",
+    "difficulty": 1
+  },
+  {
+    "id": "q-028",
+    "subject": "math",
+    "stem": "用求根公式解方程 3x²-5x-1=0，所得两根为（　　）",
+    "options": [
+      "A. x₁=(5+√37)/6，x₂=(5-√37)/6",
+      "B. x₁=(-5+√37)/6，x₂=(-5-√37)/6",
+      "C. x₁=(5+√13)/6，x₂=(5-√13)/6",
+      "D. x₁=(5+√37)/3，x₂=(5-√37)/3"
+    ],
+    "answer": "A",
+    "knowledge_point": "一元二次方程-求根公式",
+    "difficulty": 2
+  },
+  {
+    "id": "q-029",
+    "subject": "math",
+    "stem": "若关于 x 的方程 2x²+mx+3=0 的一个根是 (-m+√(m²-24))/4，则另一个根是（　　）",
+    "options": [
+      "A. (-m-√(m²-24))/4",
+      "B. (m-√(m²-24))/4",
+      "C. (-m-√(m²+24))/4",
+      "D. (-m+√(m²-24))/2"
+    ],
+    "answer": "A",
+    "knowledge_point": "一元二次方程-求根公式",
+    "difficulty": 2
+  },
+  {
+    "id": "q-030",
+    "subject": "math",
+    "stem": "已知关于 x 的一元二次方程 3x²+mx-2=0 的一个根为 -2，则它的另一个根是（　　）",
+    "options": [
+      "A. -1/3",
+      "B. 1/3",
+      "C. -2/3",
+      "D. 2/3"
+    ],
+    "answer": "B",
+    "knowledge_point": "一元二次方程-求根公式",
+    "difficulty": 3
+  },
+  {
+    "id": "q-031",
+    "subject": "math",
+    "stem": "用求根公式解方程 2x²-4x-1=0，所得方程的两个根为（　　）",
+    "options": [
+      "A. x₁=1+√6/2，x₂=1-√6/2",
+      "B. x₁=-1+√6/2，x₂=-1-√6/2",
+      "C. x₁=2+√6，x₂=2-√6",
+      "D. x₁=1+√2/2，x₂=1-√2/2"
+    ],
+    "answer": "A",
+    "knowledge_point": "一元二次方程-求根公式",
+    "difficulty": 3
+  },
+  {
+    "id": "q-032",
+    "subject": "math",
+    "stem": "关于 x 的一元二次方程 x²-2(m+1)x+m²-1=0 的较大实根为 4，则实数 m 的值为（　）",
+    "options": [
+      "A. -1",
+      "B. 1",
+      "C. 3",
+      "D. 7"
+    ],
+    "answer": "B",
+    "knowledge_point": "一元二次方程-求根公式",
+    "difficulty": 4
+  },
+  {
+    "id": "q-033",
+    "subject": "math",
+    "stem": "关于 x 的方程 (t-1)x²-2(t+1)x+t+5=0 恰有一个实数解，则实数 t 的取值集合为（　）",
+    "options": [
+      "A. {1}",
+      "B. {3}",
+      "C. {1, 3}",
+      "D. {1, 2, 3}"
+    ],
+    "answer": "C",
+    "knowledge_point": "一元二次方程-求根公式",
+    "difficulty": 4
+  },
+  {
+    "id": "q-034",
+    "subject": "math",
+    "stem": "二次函数 y=(x-3)^2+1 的图像顶点坐标是（ ）",
+    "options": [
+      "A. (3,1)",
+      "B. (-3,1)",
+      "C. (3,-1)",
+      "D. (-3,-1)"
+    ],
+    "answer": "A",
+    "knowledge_point": "二次函数-图像性质",
+    "difficulty": 1
+  },
+  {
+    "id": "q-035",
+    "subject": "math",
+    "stem": "二次函数 y=-2x^2+4 的图像开口方向是（ ）",
+    "options": [
+      "A. 向上",
+      "B. 向下",
+      "C. 向左",
+      "D. 向右"
+    ],
+    "answer": "B",
+    "knowledge_point": "二次函数-图像性质",
+    "difficulty": 1
+  },
+  {
+    "id": "q-036",
+    "subject": "math",
+    "stem": "抛物线 y=-2(x-1)^2+3 的开口方向和顶点坐标分别是",
+    "options": [
+      "A. 开口向上，顶点为（1，3）",
+      "B. 开口向下，顶点为（1，3）",
+      "C. 开口向上，顶点为（-1，3）",
+      "D. 开口向下，顶点为（-1，3）"
+    ],
+    "answer": "B",
+    "knowledge_point": "二次函数-图像性质",
+    "difficulty": 2
+  },
+  {
+    "id": "q-037",
+    "subject": "math",
+    "stem": "对于二次函数 y=x^2-4x+1，下列说法正确的是",
+    "options": [
+      "A. 图像的对称轴是直线 x=-2",
+      "B. 图像开口向下",
+      "C. 当 x>2 时，y 随 x 的增大而增大",
+      "D. 图像的顶点坐标为（2，5）"
+    ],
+    "answer": "C",
+    "knowledge_point": "二次函数-图像性质",
+    "difficulty": 2
+  },
+  {
+    "id": "q-038",
+    "subject": "math",
+    "stem": "关于函数 y=-2x^2+4x+1 的图像，下列说法正确的是",
+    "options": [
+      "A. 顶点坐标为（1，3），开口向下，对称轴为直线 x=1",
+      "B. 顶点坐标为（-1，3），开口向下，对称轴为直线 x=-1",
+      "C. 当 x>1 时，函数值 y 随 x 的增大而增大",
+      "D. 当 x<1 时，函数值 y 随 x 的增大而减小"
+    ],
+    "answer": "A",
+    "knowledge_point": "二次函数-图像性质",
+    "difficulty": 3
+  },
+  {
+    "id": "q-039",
+    "subject": "math",
+    "stem": "已知二次函数 y=ax^2+bx+c 的图像开口向下，对称轴为直线 x=2，且当 x=0 时函数值为1，当 x=2 时函数值为5，则当 x=4 时函数值为",
+    "options": [
+      "A. -3",
+      "B. 1",
+      "C. 5",
+      "D. 9"
+    ],
+    "answer": "B",
+    "knowledge_point": "二次函数-图像性质",
+    "difficulty": 3
+  },
+  {
+    "id": "q-040",
+    "subject": "math",
+    "stem": "一块直角三角形花圃的两条直角边分别长6米和8米，则其斜边长为多少米？",
+    "options": [
+      "A. 9米",
+      "B. 10米",
+      "C. 12米",
+      "D. 14米"
+    ],
+    "answer": "B",
+    "knowledge_point": "勾股定理",
+    "difficulty": 1
+  },
+  {
+    "id": "q-041",
+    "subject": "math",
+    "stem": "一个直角三角形的斜边长为13厘米，其中一条直角边长为5厘米，则另一条直角边长为多少厘米？",
+    "options": [
+      "A. 8厘米",
+      "B. 10厘米",
+      "C. 12厘米",
+      "D. 18厘米"
+    ],
+    "answer": "C",
+    "knowledge_point": "勾股定理",
+    "difficulty": 1
+  },
+  {
+    "id": "q-042",
+    "subject": "math",
+    "stem": "某直角三角形两条直角边的长分别为 7 cm 和 24 cm，则斜边长为多少？",
+    "options": [
+      "A. 23 cm",
+      "B. 24 cm",
+      "C. 25 cm",
+      "D. 26 cm"
+    ],
+    "answer": "C",
+    "knowledge_point": "勾股定理",
+    "difficulty": 2
+  },
+  {
+    "id": "q-043",
+    "subject": "math",
+    "stem": "一架长 13 m 的梯子斜靠在竖直墙面上，梯子顶端距地面 12 m。若梯子底端沿地面向远离墙面的方向移动 5 m，梯子长度不变，则此时梯子顶端距地面多少米？",
+    "options": [
+      "A. 5 m",
+      "B. 8 m",
+      "C. 9 m",
+      "D. 10 m"
+    ],
+    "answer": "A",
+    "knowledge_point": "勾股定理",
+    "difficulty": 2
+  },
+  {
+    "id": "q-044",
+    "subject": "math",
+    "stem": "一架长为 10 m 的梯子斜靠在竖直墙面上，梯脚与墙脚的距离为 6 m。现将梯脚沿地面向墙外移动 2 m，梯子顶端沿墙面向下移动了多少米？",
+    "options": [
+      "A. 1 m",
+      "B. 2 m",
+      "C. 3 m",
+      "D. 4 m"
+    ],
+    "answer": "B",
+    "knowledge_point": "勾股定理",
+    "difficulty": 3
+  },
+  {
+    "id": "q-045",
+    "subject": "math",
+    "stem": "在四边形 ABCD 中，∠ABC=90°，AB=6，BC=8，CD=13，AD=5，则四边形 ABCD 的面积为多少？",
+    "options": [
+      "A. 30",
+      "B. 36",
+      "C. 54",
+      "D. 60"
+    ],
+    "answer": "C",
+    "knowledge_point": "勾股定理",
+    "difficulty": 3
+  },
+  {
+    "id": "q-046",
+    "subject": "math",
+    "stem": "在直角三角形 ABC 中，∠C＝90°，斜边 AB＝25。点 D 是 C 到 AB 的垂足，且 CD＝12，则该三角形的周长为多少？",
+    "options": [
+      "A. 56",
+      "B. 60",
+      "C. 62",
+      "D. 72"
+    ],
+    "answer": "B",
+    "knowledge_point": "勾股定理",
+    "difficulty": 4
+  },
+  {
+    "id": "q-047",
+    "subject": "math",
+    "stem": "一个等腰梯形的上底长为 6，下底长为 14，一条对角线长为 15，则这个等腰梯形的面积为多少？",
+    "options": [
+      "A. 40√5",
+      "B. 50√5",
+      "C. 60√5",
+      "D. 75"
+    ],
+    "answer": "B",
+    "knowledge_point": "勾股定理",
+    "difficulty": 4
+  },
+  {
+    "id": "q-048",
+    "subject": "math",
+    "stem": "已知角α的终边经过单位圆上的点P(3/5, 4/5)，则sin α的值为（　　）",
+    "options": [
+      "A. 4/5",
+      "B. 3/5",
+      "C. -4/5",
+      "D. 5/4"
+    ],
+    "answer": "A",
+    "knowledge_point": "三角函数-基本关系",
+    "difficulty": 1
+  },
+  {
+    "id": "q-049",
+    "subject": "math",
+    "stem": "若角β满足cos β=-2/3，且β为第二象限角，则tan β的值为（　　）",
+    "options": [
+      "A. √5/2",
+      "B. -√5/2",
+      "C. √5/3",
+      "D. -√5/3"
+    ],
+    "answer": "B",
+    "knowledge_point": "三角函数-基本关系",
+    "difficulty": 1
+  },
+  {
+    "id": "q-050",
+    "subject": "math",
+    "stem": "已知角α的终边经过点P(-3,4)，则sinα·cosα的值为（ ）",
+    "options": [
+      "A. -12/25",
+      "B. 12/25",
+      "C. -3/5",
+      "D. 4/5"
+    ],
+    "answer": "A",
+    "knowledge_point": "三角函数-基本关系",
+    "difficulty": 2
+  },
+  {
+    "id": "q-051",
+    "subject": "math",
+    "stem": "若tanθ=2，且θ为第三象限角，则sinθ-cosθ的值为（ ）",
+    "options": [
+      "A. -√5/5",
+      "B. √5/5",
+      "C. -3√5/5",
+      "D. 3√5/5"
+    ],
+    "answer": "A",
+    "knowledge_point": "三角函数-基本关系",
+    "difficulty": 2
+  },
+  {
+    "id": "q-052",
+    "subject": "math",
+    "stem": "已知角α∈(π/2，π)，且tanα=-3/4，则(sinα+cosα)/(sinα-cosα)的值为（）。",
+    "options": [
+      "A. -7",
+      "B. -1/7",
+      "C. 1/7",
+      "D. 7"
+    ],
+    "answer": "B",
+    "knowledge_point": "三角函数-基本关系",
+    "difficulty": 4
+  },
+  {
+    "id": "q-053",
+    "subject": "math",
+    "stem": "已知sinθ+cosθ=1/3，且sinθ<cosθ，则sinθ-cosθ的值为（）。",
+    "options": [
+      "A. -√17/3",
+      "B. -√7/3",
+      "C. √7/3",
+      "D. √17/3"
+    ],
+    "answer": "A",
+    "knowledge_point": "三角函数-基本关系",
+    "difficulty": 4
+  },
+  {
+    "id": "q-054",
+    "subject": "math",
+    "stem": "数列 4，9，14，19，… 是等差数列，则该数列的公差是（　　）",
+    "options": [
+      "A. 4",
+      "B. 5",
+      "C. 9",
+      "D. 14"
+    ],
+    "answer": "B",
+    "knowledge_point": "数列-等差数列",
+    "difficulty": 1
+  },
+  {
+    "id": "q-055",
+    "subject": "math",
+    "stem": "等差数列的首项为 6，公差为 3，则该数列的第 4 项是（　　）",
+    "options": [
+      "A. 12",
+      "B. 15",
+      "C. 18",
+      "D. 21"
+    ],
+    "answer": "B",
+    "knowledge_point": "数列-等差数列",
+    "difficulty": 1
+  },
+  {
+    "id": "q-056",
+    "subject": "math",
+    "stem": "某剧场第一排有18个座位，从第二排起，每一排都比前一排多2个座位。若各排座位数构成等差数列，则第9排有多少个座位？",
+    "options": [
+      "A. 32个",
+      "B. 34个",
+      "C. 36个",
+      "D. 38个"
+    ],
+    "answer": "B",
+    "knowledge_point": "数列-等差数列",
+    "difficulty": 2
+  },
+  {
+    "id": "q-057",
+    "subject": "math",
+    "stem": "在等差数列{a_n}中，a_3=11，a_7=23，则该数列的公差为多少？",
+    "options": [
+      "A. 2",
+      "B. 3",
+      "C. 4",
+      "D. 6"
+    ],
+    "answer": "B",
+    "knowledge_point": "数列-等差数列",
+    "difficulty": 2
+  },
+  {
+    "id": "q-058",
+    "subject": "math",
+    "stem": "已知等差数列{a_n}的前n项和为S_n，且S_8=40，S_16=144，则S_24的值为（ ）",
+    "options": [
+      "A. 288",
+      "B. 296",
+      "C. 304",
+      "D. 312"
+    ],
+    "answer": "D",
+    "knowledge_point": "数列-等差数列",
+    "difficulty": 3
+  },
+  {
+    "id": "q-059",
+    "subject": "math",
+    "stem": "在递增等差数列{a_n}中，a_3+a_9=24，且a_3·a_9=108，则a_6的值为（ ）",
+    "options": [
+      "A. 9",
+      "B. 10",
+      "C. 11",
+      "D. 12"
+    ],
+    "answer": "C",
+    "knowledge_point": "数列-等差数列",
+    "difficulty": 3
+  },
+  {
+    "id": "q-060",
+    "subject": "math",
+    "stem": "等比数列 2，-6，18，-54，…的公比是",
+    "options": [
+      "A. -3",
+      "B. 3",
+      "C. -2",
+      "D. 2"
+    ],
+    "answer": "A",
+    "knowledge_point": "数列-等比数列",
+    "difficulty": 1
+  },
+  {
+    "id": "q-061",
+    "subject": "math",
+    "stem": "在等比数列\\(\\{a_n\\}\\)中，已知\\(a_1=5\\)，公比\\(q=2\\)，则\\(a_3\\)等于",
+    "options": [
+      "A. 10",
+      "B. 15",
+      "C. 20",
+      "D. 25"
+    ],
+    "answer": "C",
+    "knowledge_point": "数列-等比数列",
+    "difficulty": 1
+  },
+  {
+    "id": "q-062",
+    "subject": "math",
+    "stem": "某短视频的点赞数按固定倍数增长。发布后第1小时有20个点赞，第3小时有180个点赞。若每小时的点赞数构成公比为正数的等比数列，则第2小时有多少个点赞？",
+    "options": [
+      "A. 40个",
+      "B. 60个",
+      "C. 80个",
+      "D. 90个"
+    ],
+    "answer": "B",
+    "knowledge_point": "数列-等比数列",
+    "difficulty": 2
+  },
+  {
+    "id": "q-063",
+    "subject": "math",
+    "stem": "已知等比数列{a_n}的各项均为正数，且a_2=6，a_5=48，则a_4的值为多少？",
+    "options": [
+      "A. 12",
+      "B. 18",
+      "C. 24",
+      "D. 36"
+    ],
+    "answer": "C",
+    "knowledge_point": "数列-等比数列",
+    "difficulty": 2
+  },
+  {
+    "id": "q-064",
+    "subject": "math",
+    "stem": "已知各项均为正数的等比数列{a_n}满足a_1+a_2=6，a_3+a_4=24，则a_4的值为",
+    "options": [
+      "A. 8",
+      "B. 12",
+      "C. 16",
+      "D. 18"
+    ],
+    "answer": "C",
+    "knowledge_point": "数列-等比数列",
+    "difficulty": 3
+  },
+  {
+    "id": "q-065",
+    "subject": "math",
+    "stem": "已知各项均为正数的等比数列{a_n}满足a_2+a_5=18，a_3+a_4=12，设其公比为q，则q+1/q的值为",
+    "options": [
+      "A. 2",
+      "B. 5/2",
+      "C. 3",
+      "D. 7/2"
+    ],
+    "answer": "B",
+    "knowledge_point": "数列-等比数列",
+    "difficulty": 3
+  },
+  {
+    "id": "q-066",
+    "subject": "math",
+    "stem": "正项等比数列{aₙ}的前10项中，奇数项之和是偶数项之和的三分之一，且a₃a₈=3¹³，则a₁+a₁₀等于",
+    "options": [
+      "A. 3⁹+3²",
+      "B. 3¹⁰+3²",
+      "C. 3¹¹+3²",
+      "D. 3¹¹+3⁴"
+    ],
+    "answer": "C",
+    "knowledge_point": "数列-等比数列",
+    "difficulty": 4
+  },
+  {
+    "id": "q-067",
+    "subject": "math",
+    "stem": "在正项等比数列{aₙ}中，已知a₂a₈=16，a₄+a₆=10，则a₃+a₇等于",
+    "options": [
+      "A. 15",
+      "B. 17",
+      "C. 21",
+      "D. 25"
+    ],
+    "answer": "B",
+    "knowledge_point": "数列-等比数列",
+    "difficulty": 4
+  },
+  {
+    "id": "q-068",
+    "subject": "math",
+    "stem": "已知点 A(1，2)，B(4，6)，则向量\\overrightarrow{AB}的坐标是",
+    "options": [
+      "A. (3，4)",
+      "B. (5，8)",
+      "C. (-3，-4)",
+      "D. (4，3)"
+    ],
+    "answer": "A",
+    "knowledge_point": "向量-坐标运算",
+    "difficulty": 1
+  },
+  {
+    "id": "q-069",
+    "subject": "math",
+    "stem": "已知向量\\vec{a}=(2，-1)，\\vec{b}=(-1，3)，则\\vec{a}+\\vec{b}的坐标是",
+    "options": [
+      "A. (1，2)",
+      "B. (3，-4)",
+      "C. (-1，2)",
+      "D. (2，1)"
+    ],
+    "answer": "A",
+    "knowledge_point": "向量-坐标运算",
+    "difficulty": 1
+  },
+  {
+    "id": "q-070",
+    "subject": "math",
+    "stem": "已知向量a=(2，-1)，b=(-1，3)，则2a-b等于",
+    "options": [
+      "A. (5，-5)",
+      "B. (3，1)",
+      "C. (3，-5)",
+      "D. (5，1)"
+    ],
+    "answer": "A",
+    "knowledge_point": "向量-坐标运算",
+    "difficulty": 2
+  },
+  {
+    "id": "q-071",
+    "subject": "math",
+    "stem": "已知点A(1，2)，B(4，6)，C(3，1)，则向量AB-向量AC等于",
+    "options": [
+      "A. (1，5)",
+      "B. (5，1)",
+      "C. (1，3)",
+      "D. (3，5)"
+    ],
+    "answer": "A",
+    "knowledge_point": "向量-坐标运算",
+    "difficulty": 2
+  },
+  {
+    "id": "q-072",
+    "subject": "math",
+    "stem": "已知点 A(1，-2)、B(4，3)、C(-2，1)，则向量 2\\overrightarrow{AB}-\\overrightarrow{AC} 的坐标为",
+    "options": [
+      "A. (3，7)",
+      "B. (9，7)",
+      "C. (9，-7)",
+      "D. (5，-5)"
+    ],
+    "answer": "B",
+    "knowledge_point": "向量-坐标运算",
+    "difficulty": 3
+  },
+  {
+    "id": "q-073",
+    "subject": "math",
+    "stem": "已知点 A(-1，2)、B(3，-4)、C(2，1)，点 D 满足向量 \\overrightarrow{AD}=2\\overrightarrow{AB}-\\overrightarrow{AC}，则点 D 的坐标为",
+    "options": [
+      "A. (4，-9)",
+      "B. (6，-13)",
+      "C. (5，-11)",
+      "D. (3，-8)"
+    ],
+    "answer": "A",
+    "knowledge_point": "向量-坐标运算",
+    "difficulty": 3
+  },
+  {
+    "id": "q-074",
+    "subject": "math",
+    "stem": "在平面直角坐标系中，已知点 A(1，2)、B(5，-1)、C(-2，3)，点 P 在线段 AB 上，且满足向量 PC 与向量 AB 的数量积为 -25，则点 P 的坐标为",
+    "options": [
+      "A. (9/5，8/5)",
+      "B. (13/5，4/5)",
+      "C. (17/5，2/5)",
+      "D. (3，1)"
+    ],
+    "answer": "B",
+    "knowledge_point": "向量-坐标运算",
+    "difficulty": 4
+  },
+  {
+    "id": "q-075",
+    "subject": "math",
+    "stem": "已知向量 a=(1，2)，b=(2，3)，向量 x 可表示为 x=m a+n b，且满足 x·(a+b)=29，x·(a-b)=-7，则向量 x 的坐标为",
+    "options": [
+      "A. (3，-4)",
+      "B. (3，4)",
+      "C. (0，7)",
+      "D. (7，0)"
+    ],
+    "answer": "B",
+    "knowledge_point": "向量-坐标运算",
+    "difficulty": 4
+  },
+  {
+    "id": "q-076",
+    "subject": "math",
+    "stem": "若正数 a，b 满足 ab=6，则下列结论一定正确的是",
+    "options": [
+      "A. a+b≥2√6",
+      "B. a+b≥7",
+      "C. a+b≤2√6",
+      "D. a=b"
+    ],
+    "answer": "A",
+    "knowledge_point": "不等式-基本不等式",
+    "difficulty": 1
+  },
+  {
+    "id": "q-077",
+    "subject": "math",
+    "stem": "某计算模型的指标值为 E=5x+20/x，其中 x>0。则 E 的最小值及此时 x 的值分别为",
+    "options": [
+      "A. 10，1",
+      "B. 20，2",
+      "C. 20，4",
+      "D. 25，2"
+    ],
+    "answer": "B",
+    "knowledge_point": "不等式-基本不等式",
+    "difficulty": 1
+  },
+  {
+    "id": "q-078",
+    "subject": "math",
+    "stem": "已知正数x，y满足xy=12，则(x+3)(y+3)的最小值为（　　）",
+    "options": [
+      "A. 21+6√3",
+      "B. 21+12√3",
+      "C. 30+6√3",
+      "D. 30+12√3"
+    ],
+    "answer": "B",
+    "knowledge_point": "不等式-基本不等式",
+    "difficulty": 2
+  },
+  {
+    "id": "q-079",
+    "subject": "math",
+    "stem": "已知正数m，n满足m+n=6，则1/m+4/n的最小值为（　　）",
+    "options": [
+      "A. 4/3",
+      "B. 3/2",
+      "C. 2",
+      "D. 5/2"
+    ],
+    "answer": "B",
+    "knowledge_point": "不等式-基本不等式",
+    "difficulty": 2
+  },
+  {
+    "id": "q-080",
+    "subject": "math",
+    "stem": "已知正数 x，y 满足 x+2y=6，则 xy 的最大值为",
+    "options": [
+      "A. 3",
+      "B. 9/2",
+      "C. 6",
+      "D. 9"
+    ],
+    "answer": "B",
+    "knowledge_point": "不等式-基本不等式",
+    "difficulty": 3
+  },
+  {
+    "id": "q-081",
+    "subject": "math",
+    "stem": "已知正数 a，b 满足 a+b=4，则 (a+1)(b+2) 的最大值为",
+    "options": [
+      "A. 12",
+      "B. 49/4",
+      "C. 14",
+      "D. 16"
+    ],
+    "answer": "B",
+    "knowledge_point": "不等式-基本不等式",
+    "difficulty": 3
+  },
+  {
+    "id": "q-082",
+    "subject": "math",
+    "stem": "设正数 x，y 满足 x+y=4，则 (x^2+1)(y^2+1) 的最小值为",
+    "options": [
+      "A. 15",
+      "B. 16",
+      "C. 17",
+      "D. 20"
+    ],
+    "answer": "B",
+    "knowledge_point": "不等式-基本不等式",
+    "difficulty": 4
+  },
+  {
+    "id": "q-083",
+    "subject": "math",
+    "stem": "设正数 a，b，c 满足 abc=1，则 (a+b)(b+c)(c+a)/(a+b+c) 的最小值为",
+    "options": [
+      "A. 8/3",
+      "B. 3",
+      "C. 7/2",
+      "D. 4"
+    ],
+    "answer": "A",
+    "knowledge_point": "不等式-基本不等式",
+    "difficulty": 4
+  },
+  {
+    "id": "q-084",
+    "subject": "math",
+    "stem": "一个不透明袋中装有大小、质地完全相同的5个球，其中2个红球、2个蓝球、1个黄球。随机摸出1个球，摸到蓝球的概率是（ ）",
+    "options": [
+      "A. 1/5",
+      "B. 2/5",
+      "C. 1/2",
+      "D. 3/5"
+    ],
+    "answer": "B",
+    "knowledge_point": "概率与统计-古典概型",
+    "difficulty": 1
+  },
+  {
+    "id": "q-085",
+    "subject": "math",
+    "stem": "从数字1、2、3、4中随机选取一个数字，选到的数字能被2整除的概率是（ ）",
+    "options": [
+      "A. 1/4",
+      "B. 1/3",
+      "C. 1/2",
+      "D. 3/4"
+    ],
+    "answer": "C",
+    "knowledge_point": "概率与统计-古典概型",
+    "difficulty": 1
+  },
+  {
+    "id": "q-086",
+    "subject": "math",
+    "stem": "一个不透明袋中装有除颜色外完全相同的4个蓝色球、3个黄色球和1个绿色球。随机摸出1个球，则摸到的球不是黄色的概率为多少？",
+    "options": [
+      "A. 3/8",
+      "B. 1/2",
+      "C. 5/8",
+      "D. 7/8"
+    ],
+    "answer": "C",
+    "knowledge_point": "概率与统计-古典概型",
+    "difficulty": 2
+  },
+  {
+    "id": "q-087",
+    "subject": "math",
+    "stem": "从数字1，2，4，5中随机选取两个不同的数字组成一个两位数，每个两位数被组成的可能性相同。所得两位数大于40的概率是多少？",
+    "options": [
+      "A. 1/3",
+      "B. 5/12",
+      "C. 1/2",
+      "D. 7/12"
+    ],
+    "answer": "C",
+    "knowledge_point": "概率与统计-古典概型",
+    "difficulty": 2
+  },
+  {
+    "id": "q-088",
+    "subject": "math",
+    "stem": "某社团有3名七年级学生、2名八年级学生和2名九年级学生。现从中随机选出2人担任活动记录员，每种选法等可能。若选出的2人来自不同年级，则其中恰有1名八年级学生的概率为多少？",
+    "options": [
+      "A. 1/3",
+      "B. 2/5",
+      "C. 1/2",
+      "D. 3/5"
+    ],
+    "answer": "C",
+    "knowledge_point": "概率与统计-古典概型",
+    "difficulty": 3
+  },
+  {
+    "id": "q-089",
+    "subject": "math",
+    "stem": "将数字1，2，3，4，5随机排成一个五位数，每种排列等可能。这个五位数为偶数且数字1与2不相邻的概率为多少？",
+    "options": [
+      "A. 1/5",
+      "B. 3/10",
+      "C. 1/3",
+      "D. 2/5"
+    ],
+    "answer": "B",
+    "knowledge_point": "概率与统计-古典概型",
+    "difficulty": 3
+  },
+  {
+    "id": "q-090",
+    "subject": "math",
+    "stem": "同时掷三枚公平的六面骰子，已知三枚骰子的点数之和为偶数，求三枚骰子的点数互不相同的概率。",
+    "options": [
+      "A. 5/18",
+      "B. 4/9",
+      "C. 5/9",
+      "D. 2/3"
+    ],
+    "answer": "C",
+    "knowledge_point": "概率与统计-古典概型",
+    "difficulty": 4
+  },
+  {
+    "id": "q-091",
+    "subject": "math",
+    "stem": "从1，2，3，…，20中随机选取3个互不相同的数，已知所选3个数之和能被3整除，求这3个数都能被3整除的概率。",
+    "options": [
+      "A. 5/64",
+      "B. 5/96",
+      "C. 1/18",
+      "D. 1/16"
+    ],
+    "answer": "B",
+    "knowledge_point": "概率与统计-古典概型",
+    "difficulty": 4
+  },
+  {
+    "id": "q-092",
+    "subject": "math",
+    "stem": "已知函数 f(x)=3x^2-2x+5，则 f'(x) 等于（ ）",
+    "options": [
+      "A. 6x-2",
+      "B. 3x-2",
+      "C. 6x+5",
+      "D. 3x^2-2"
+    ],
+    "answer": "A",
+    "knowledge_point": "导数-基本求导",
+    "difficulty": 1
+  },
+  {
+    "id": "q-093",
+    "subject": "math",
+    "stem": "已知函数 g(x)=x^3+4，则 g'(1) 等于（ ）",
+    "options": [
+      "A. 1",
+      "B. 3",
+      "C. 4",
+      "D. 7"
+    ],
+    "answer": "B",
+    "knowledge_point": "导数-基本求导",
+    "difficulty": 1
+  },
+  {
+    "id": "q-094",
+    "subject": "math",
+    "stem": "已知函数 f(x)=5x^3-2x^2+4，则 f'(-1) 的值为",
+    "options": [
+      "A. 11",
+      "B. 19",
+      "C. 21",
+      "D. 29"
+    ],
+    "answer": "B",
+    "knowledge_point": "导数-基本求导",
+    "difficulty": 2
+  },
+  {
+    "id": "q-095",
+    "subject": "math",
+    "stem": "已知函数 y=√x+2/x（x>0），则 y'(4) 的值为",
+    "options": [
+      "A. 1/8",
+      "B. 3/8",
+      "C. 1/2",
+      "D. 5/8"
+    ],
+    "answer": "A",
+    "knowledge_point": "导数-基本求导",
+    "difficulty": 2
+  },
+  {
+    "id": "q-096",
+    "subject": "math",
+    "stem": "已知函数 f(x)=(2x-1)(x²+x+3)，则 f'(1) 的值为",
+    "options": [
+      "A. 8",
+      "B. 10",
+      "C. 12",
+      "D. 14"
+    ],
+    "answer": "C",
+    "knowledge_point": "导数-基本求导",
+    "difficulty": 3
+  },
+  {
+    "id": "q-097",
+    "subject": "math",
+    "stem": "设函数 f(x)=x³+ax²-4x（a 为常数），若曲线 y=f(x) 在 x=1 处的切线与直线 y=3x+2 平行，则 a 的值为",
+    "options": [
+      "A. 1",
+      "B. 2",
+      "C. 3",
+      "D. 4"
+    ],
+    "answer": "B",
+    "knowledge_point": "导数-基本求导",
+    "difficulty": 3
+  },
+  {
+    "id": "q-098",
+    "subject": "math",
+    "stem": "设函数 f(x)=(x^2+1)^{\\sin x}，则 f'(π) 等于",
+    "options": [
+      "A. -ln(π^2+1)",
+      "B. ln(π^2+1)",
+      "C. -2π/(π^2+1)",
+      "D. 0"
+    ],
+    "answer": "A",
+    "knowledge_point": "导数-基本求导",
+    "difficulty": 4
+  },
+  {
+    "id": "q-099",
+    "subject": "math",
+    "stem": "设函数 f(x)=ln((√(x^2+4)+x)/(√(x^2+4)-x))，则 f'(x) 等于",
+    "options": [
+      "A. 1/√(x^2+4)",
+      "B. 2/√(x^2+4)",
+      "C. 2/(x^2+4)",
+      "D. 4/(x^2+4)"
+    ],
+    "answer": "B",
+    "knowledge_point": "导数-基本求导",
+    "difficulty": 4
+  },
+  {
+    "id": "q-100",
+    "subject": "math",
+    "stem": "在教室中，把地面看作一个平面，把一根竖直放置的旗杆看作一条直线。旗杆与地面的位置关系是（　　）",
+    "options": [
+      "A. 平行",
+      "B. 垂直",
+      "C. 相交但不垂直",
+      "D. 旗杆在地面内"
+    ],
+    "answer": "B",
+    "knowledge_point": "立体几何-空间位置关系",
+    "difficulty": 1
+  },
+  {
+    "id": "q-101",
+    "subject": "math",
+    "stem": "在正方体中，棱AB与棱CD是同一底面内互不相交的两条棱。直线AB与直线CD的位置关系是（　　）",
+    "options": [
+      "A. 平行",
+      "B. 相交",
+      "C. 异面",
+      "D. 垂直"
+    ],
+    "answer": "A",
+    "knowledge_point": "立体几何-空间位置关系",
+    "difficulty": 1
+  },
+  {
+    "id": "q-102",
+    "subject": "math",
+    "stem": "下列关于直线与平面位置关系的说法中，正确的是",
+    "options": [
+      "A. 直线与平面没有公共点，则直线与平面平行",
+      "B. 直线在平面内，则直线与平面平行",
+      "C. 直线与平面有一个公共点，则直线在平面内",
+      "D. 直线与平面平行，则直线一定垂直于平面"
+    ],
+    "answer": "A",
+    "knowledge_point": "立体几何-空间位置关系",
+    "difficulty": 2
+  },
+  {
+    "id": "q-103",
+    "subject": "math",
+    "stem": "在正方体 ABCD-A₁B₁C₁D₁ 中，直线 AB 与直线 CC₁ 的位置关系是",
+    "options": [
+      "A. 相交",
+      "B. 平行",
+      "C. 异面",
+      "D. 重合"
+    ],
+    "answer": "C",
+    "knowledge_point": "立体几何-空间位置关系",
+    "difficulty": 2
+  },
+  {
+    "id": "q-104",
+    "subject": "math",
+    "stem": "在正方体 ABCD-A'B'C'D' 中，E、F 分别是 AB、AD 的中点，则直线 EF 与平面 BDC' 的位置关系是",
+    "options": [
+      "A. 相交",
+      "B. 异面",
+      "C. 平行",
+      "D. 垂直"
+    ],
+    "answer": "C",
+    "knowledge_point": "立体几何-空间位置关系",
+    "difficulty": 3
+  },
+  {
+    "id": "q-105",
+    "subject": "math",
+    "stem": "在正方体 ABCD-A'B'C'D' 中，直线 AC' 与平面 AB'D' 的位置关系是",
+    "options": [
+      "A. 平行",
+      "B. 直线 AC' 在平面 AB'D' 内",
+      "C. 垂直",
+      "D. 相交但不垂直"
+    ],
+    "answer": "D",
+    "knowledge_point": "立体几何-空间位置关系",
+    "difficulty": 3
+  },
+  {
+    "id": "q-106",
+    "subject": "math",
+    "stem": "椭圆方程为 \\(\\frac{x^2}{9}+\\frac{y^2}{4}=1\\)，则该椭圆的长轴长为",
+    "options": [
+      "A. 2",
+      "B. 3",
+      "C. 4",
+      "D. 6"
+    ],
+    "answer": "D",
+    "knowledge_point": "圆锥曲线-椭圆",
+    "difficulty": 1
+  },
+  {
+    "id": "q-107",
+    "subject": "math",
+    "stem": "椭圆 \\(\\frac{x^2}{25}+\\frac{y^2}{9}=1\\) 的离心率为",
+    "options": [
+      "A. \\(\\frac{3}{5}\\)",
+      "B. \\(\\frac{4}{5}\\)",
+      "C. \\(\\frac{5}{4}\\)",
+      "D. \\(\\frac{9}{25}\\)"
+    ],
+    "answer": "B",
+    "knowledge_point": "圆锥曲线-椭圆",
+    "difficulty": 1
+  },
+  {
+    "id": "q-108",
+    "subject": "math",
+    "stem": "已知椭圆的中心在原点，焦点在x轴上，长轴长为10，焦距为6，则该椭圆的标准方程为（ ）",
+    "options": [
+      "A. x²/25+y²/16=1",
+      "B. x²/25+y²/9=1",
+      "C. x²/16+y²/25=1",
+      "D. x²/100+y²/36=1"
+    ],
+    "answer": "A",
+    "knowledge_point": "圆锥曲线-椭圆",
+    "difficulty": 2
+  },
+  {
+    "id": "q-109",
+    "subject": "math",
+    "stem": "点P在椭圆x²/16+y²/7=1上，F₁、F₂是该椭圆的两个焦点。若PF₁=5，则PF₂的长为（ ）",
+    "options": [
+      "A. 2",
+      "B. 3",
+      "C. 5",
+      "D. 8"
+    ],
+    "answer": "B",
+    "knowledge_point": "圆锥曲线-椭圆",
+    "difficulty": 2
+  },
+  {
+    "id": "q-110",
+    "subject": "math",
+    "stem": "椭圆的两个焦点分别为 F₁(-2,0)、F₂(2,0)，其长轴长为 6。点 P 既在该椭圆上，又在圆 x²+y²=6 上，则 |PF₁|·|PF₂| 的值为",
+    "options": [
+      "A. 6",
+      "B. 8",
+      "C. 10",
+      "D. 12"
+    ],
+    "answer": "B",
+    "knowledge_point": "圆锥曲线-椭圆",
+    "difficulty": 3
+  },
+  {
+    "id": "q-111",
+    "subject": "math",
+    "stem": "点 P 位于椭圆 x²/9+y²/4=1 的第一象限，且椭圆在点 P 处的切线与直线 2x+3y-1=0 平行。该切线与两坐标轴围成的三角形面积为",
+    "options": [
+      "A. 3",
+      "B. 6",
+      "C. 9",
+      "D. 12"
+    ],
+    "answer": "B",
+    "knowledge_point": "圆锥曲线-椭圆",
+    "difficulty": 3
+  },
+  {
+    "id": "q-112",
+    "subject": "math",
+    "stem": "抛物线方程为 (x-2)^2=8(y+1)，则该抛物线的顶点坐标是",
+    "options": [
+      "A. (2，1)",
+      "B. (-2，1)",
+      "C. (2，-1)",
+      "D. (-2，-1)"
+    ],
+    "answer": "C",
+    "knowledge_point": "圆锥曲线-抛物线",
+    "difficulty": 1
+  },
+  {
+    "id": "q-113",
+    "subject": "math",
+    "stem": "抛物线方程为 y^2=-12x，则其焦点坐标是",
+    "options": [
+      "A. (-3，0)",
+      "B. (3，0)",
+      "C. (-12，0)",
+      "D. (12，0)"
+    ],
+    "answer": "A",
+    "knowledge_point": "圆锥曲线-抛物线",
+    "difficulty": 1
+  },
+  {
+    "id": "q-114",
+    "subject": "math",
+    "stem": "已知抛物线C的焦点为F(1，-2)，准线为y=-4，则抛物线C的标准方程为",
+    "options": [
+      "A. (x-1)^2=4(y+3)",
+      "B. (x-1)^2=2(y+3)",
+      "C. (x+1)^2=4(y-3)",
+      "D. (y+2)^2=4(x-1)"
+    ],
+    "answer": "A",
+    "knowledge_point": "圆锥曲线-抛物线",
+    "difficulty": 2
+  },
+  {
+    "id": "q-115",
+    "subject": "math",
+    "stem": "点P在抛物线y^2=8x上，且点P的纵坐标为2。若F为该抛物线的焦点，则|PF|等于",
+    "options": [
+      "A. 2",
+      "B. 5/2",
+      "C. 3",
+      "D. 7/2"
+    ],
+    "answer": "B",
+    "knowledge_point": "圆锥曲线-抛物线",
+    "difficulty": 2
+  },
+  {
+    "id": "q-116",
+    "subject": "math",
+    "stem": "已知抛物线C：y²=4x的焦点为F，过F的直线与抛物线C交于A、B两点。若线段AB的中点为M(3，2)，则|AB|等于",
+    "options": [
+      "A. 4√2",
+      "B. 6",
+      "C. 8",
+      "D. 4√5"
+    ],
+    "answer": "C",
+    "knowledge_point": "圆锥曲线-抛物线",
+    "difficulty": 3
+  },
+  {
+    "id": "q-117",
+    "subject": "math",
+    "stem": "直线l：y=x+b与抛物线C：x²=4y交于两个不同的点A、B，且A、B均不与坐标原点O重合。若∠AOB=90°，则实数b的值为",
+    "options": [
+      "A. -4",
+      "B. 0",
+      "C. 2",
+      "D. 4"
+    ],
+    "answer": "D",
+    "knowledge_point": "圆锥曲线-抛物线",
+    "difficulty": 3
+  },
+  {
+    "id": "q-118",
+    "subject": "math",
+    "stem": "某种细菌的数量每小时变为原来的2倍。若初始数量为3，则2小时后细菌的数量为多少？",
+    "options": [
+      "A. 6",
+      "B. 8",
+      "C. 12",
+      "D. 18"
+    ],
+    "answer": "C",
+    "knowledge_point": "指数函数与对数函数",
+    "difficulty": 1
+  },
+  {
+    "id": "q-119",
+    "subject": "math",
+    "stem": "若 log₂x=3，则x的值为多少？",
+    "options": [
+      "A. 6",
+      "B. 8",
+      "C. 9",
+      "D. 12"
+    ],
+    "answer": "B",
+    "knowledge_point": "指数函数与对数函数",
+    "difficulty": 1
   }
 ]

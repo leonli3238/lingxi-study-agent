@@ -19,3 +19,10 @@ paper.json
 
 # API 密钥（DeepSeek，见 .env.example）
 .env
+
+# 长期运行产生的日志与数据库备份
+logs/
+backups/
+
+# 实验结果输出（运行 experiment 命令生成）
+data/experiment_result.json

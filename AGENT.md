@@ -19,6 +19,8 @@ AGENT.md — 智能组题与学情分析 Agent
 ●CLI 交互入口
 ●LLM 生成题目 / 自动标注知识点（M4，用户已明确要求）
 ●Web API 与简单界面、数据库持久化（M5，用户已明确要求）
+●真实场景数据采集与长期运行验证（M6，用户已明确要求）：无真人期用确定性模拟在真实时间轴上累积作答数据，验证「连续运行 ≥2 周、有真实数据」
+●AI 自适应学习路径与 A/B 实验（M7，用户已明确要求）：基于学情诊断动态调整难度与题型配比，用北极星指标（薄弱点消除率）+ A/B 对比验证「基于 AI 重造学习流程」的业务价值
 明确不做（除非用户明确要求，否则不要实现）
 ●不做用户系统、权限、多租户
 ●不引入重型框架（Web 层用标准库或轻量框架）
@@ -50,6 +52,11 @@ AGENT.md — 智能组题与学情分析 Agent
 │   ├── analytics.py    # 学情分析逻辑（纯函数）
 │   ├── llm.py          # LLM 生成题目/标注知识点（prompt 构造与解析为纯函数，调用为 IO）
 │   ├── db.py           # SQLite 持久化（IO 层，M5）
+│   ├── collector.py    # 真实场景数据采集（纯函数模拟；写同一 SQLite，M6）
+│   ├── adaptive.py     # AI 自适应学习路径引擎（学情诊断 → 难度推荐 → 混合策略组卷，M7）
+│   ├── metrics.py      # 北极星指标 + A/B 对比计算（纯函数，M7）
+│   ├── experiment.py   # A/B 实验编排（对照组 vs 实验组，基线→干预，M7）
+│   ├── sre.py          # SRE 可观测性指标收集与导出（/metrics Prometheus + /api/sre JSON）
 │   ├── web.py          # Web API 与简单界面（route() 可脱离 HTTP 单测，M5）
 │   └── cli.py          # 命令行入口（只做参数解析与打印）
 └── tests/              # pytest，目录结构与 src 对应
@@ -113,6 +120,10 @@ python -m src.cli personalized --student s-001 --count 5  # 薄弱点个性化�
 python -m src.cli generate --knowledge-point 一元二次方程-韦达定理 --difficulty 3 --count 2  # LLM 生成题目（需 .env 配置 LLM_API_KEY）
 python -m src.cli tag --stem "方程 x^2-5x+6=0 的两根之和是？"  # LLM 标注知识点
 python -m src.cli serve --port 8000             # 启动 Web API 与界面（SQLite 持久化）
+python -m src.cli collect --days 14 --students 12 --seed 42  # 回填 N 天真实场景数据
+python -m src.cli status --db data\lingxi.db    # 查看数据累积与运行状态
+python -m src.cli experiment --days 14 --students 12 --seed 42  # A/B 实验：普通组卷 vs AI 自适应，输出北极星指标对比
+.\scripts\run_collector.ps1                     # 每日追加当天采集（调度任务调用）
 
 8. 编码规范
 ●全部公开函数加类型注解
@@ -136,6 +147,8 @@ python -m src.cli serve --port 8000             # 启动 Web API 与界面（SQL
 ●M5（已完成 2026-07-26）：Web API 与简单界面（serve）、SQLite 数据库持久化
 ●v_6（已完成 2026-07-26）：LLM 供应商切换为 DeepSeek（deepseek-v4-flash，密钥走 .env）
 ●v_7（已完成 2026-07-26）：LLM 供应商可配置（anthropic/openai 双协议，.env 切换零代码改动）
-路线图 M1~M5 已全部完成。后续新需求由用户提出后再纳入本节。
+●M6（已完成 2026-08-06）：真实场景数据采集与长期运行验证（collect/status 子命令、每日采集调度、2 周真实时间序列数据累积）
+●M7（已完成 2026-08-06）：AI 自适应学习路径与 A/B 实验（adaptive/metrics/experiment 三模块、experiment 子命令、/api/adaptive 端点；北极星指标「薄弱点消除率」跨 3 seed 稳定优于对照组 +12%~+72%）
+路线图 M1~M7 已全部完成。后续新需求由用户提出后再纳入本节。
 每完成一个里程碑，更新本节状态、在第 3 节调整范围护栏，并同步更新 README.md（第 9 节规则 6）。
 

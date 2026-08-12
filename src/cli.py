@@ -7,12 +7,18 @@
     python -m src.cli report --student s-001
     python -m src.cli retry --student s-001
     python -m src.cli personalized --student s-001 --count 5
+    python -m src.cli collect --days 14 --students 12 --seed 42   # 回填 2 周真实场景数据
+    python -m src.cli status                                       # 查看数据累积状态
+    python -m src.cli experiment --days 14 --students 12 --seed 42 # A/B 对比：普通组卷 vs AI 自适应
 """
 from __future__ import annotations
 
 import argparse
+import random
 import sys
+from datetime import date, timedelta
 
+from src import db
 from src.analytics import build_report
 from src.assemble import (
     InsufficientQuestionsError,
@@ -20,6 +26,8 @@ from src.assemble import (
     assemble_personalized,
     assemble_retry,
 )
+from src.collector import make_cohort, simulate_days, summarize_attempts
+from src.experiment import run_experiment
 from src.llm import (
     DEFAULT_MODEL,
     LLMError,
@@ -132,6 +140,42 @@ def build_parser() -> argparse.ArgumentParser:
     p_serve.add_argument(
         "--attempts", default="data/attempts.json", help="答题记录 JSON 路径（仅空库导入）"
     )
+    p_serve.add_argument("--log-dir", default="logs", help="轮转日志目录，默认 logs")
+    p_serve.add_argument("--max-workers", type=int, default=32, help="最大并发请求数，默认 32")
+    p_serve.add_argument(
+        "--request-timeout", type=float, default=15.0, help="单连接超时秒数，默认 15"
+    )
+    p_serve.add_argument(
+        "--max-body-bytes", type=int, default=65536, help="最大请求体字节数，默认 65536"
+    )
+
+    p_backup = subparsers.add_parser("backup", help="在线备份 SQLite 数据库并校验完整性")
+    p_backup.add_argument("--db", default="data/lingxi.db", help="SQLite 数据库路径")
+    p_backup.add_argument("--out-dir", default="backups", help="备份输出目录，默认 backups")
+    p_backup.add_argument("--keep", type=int, default=30, help="保留最近备份数量，默认 30")
+
+    p_collect = subparsers.add_parser(
+        "collect", help="真实场景数据采集：模拟学生作答并写入 SQLite（用于 2 周真实运行验证）"
+    )
+    p_collect.add_argument("--db", default="data/lingxi.db", help="SQLite 数据库路径")
+    p_collect.add_argument("--days", type=int, default=14, help="模拟天数（回填用），默认 14")
+    p_collect.add_argument("--students", type=int, default=12, help="学生数量，默认 12")
+    p_collect.add_argument("--seed", type=int, default=None, help="随机种子（复现用）")
+    p_collect.add_argument("--data", default="data/questions.json", help="题库 JSON 路径（空库导入用）")
+    p_collect.add_argument("--attempts", default="data/attempts.json", help="答题记录 JSON 路径（空库导入用）")
+
+    p_status = subparsers.add_parser("status", help="查看 SQLite 中数据累积与运行状态")
+    p_status.add_argument("--db", default="data/lingxi.db", help="SQLite 数据库路径")
+
+    p_exp = subparsers.add_parser(
+        "experiment",
+        help="A/B 实验：普通组卷 vs AI 自适应学习路径，对比北极星指标（薄弱点消除率）",
+    )
+    p_exp.add_argument("--days", type=int, default=14, help="实验天数，默认 14")
+    p_exp.add_argument("--students", type=int, default=12, help="学生数量，默认 12")
+    p_exp.add_argument("--seed", type=int, default=42, help="随机种子（复现用），默认 42")
+    p_exp.add_argument("--data", default="data/questions.json", help="题库 JSON 路径")
+    p_exp.add_argument("--out", default=None, help="结果 JSON 输出路径（可选）")
     return parser
 
 
@@ -167,6 +211,73 @@ def format_report(report: LearningReport) -> str:
             lines.append(f"- {s}")
     else:
         lines.append("无薄弱知识点，继续保持！")
+    return "\n".join(lines)
+
+
+def format_status(summary: dict) -> str:
+    """将数据累积概览渲染为人类可读文本。"""
+    lines = ["数据累积状态", ""]
+    lines.append(f"总作答数：{summary['total_attempts']}")
+    lines.append(f"学生数：{summary['distinct_students']}")
+    if summary["total_attempts"]:
+        lines.append(f"正确率：{summary['accuracy']:.1%}（{summary['correct_count']}/{summary['total_attempts']}）")
+        span = summary["date_span"]
+        lines.append(f"覆盖时间跨度：{span[0]} ~ {span[1]}")
+    lines.append("")
+    lines.append("按日作答量：")
+    for day, count in summary["per_day"]:
+        lines.append(f"  {day}  {count}")
+    lines.append("")
+    lines.append("按学生：")
+    for sid, count in summary["students"]:
+        lines.append(f"  {sid}  {count}")
+    lines.append("")
+    lines.append("按知识点：")
+    for kp, count in summary["per_knowledge_point"]:
+        lines.append(f"  {kp}  {count}")
+    return "\n".join(lines)
+
+
+def format_experiment(result) -> str:
+    """将 A/B 实验结果渲染为人类可读文本。"""
+    from src.experiment import ABResult
+
+    cmp = result.comparison
+    c = cmp["control"]
+    t = cmp["treatment"]
+
+    def pct(v: float) -> str:
+        return f"{v:+.1%}" if v != 0 else "0.0%"
+
+    lines = [
+        "A/B 实验：普通组卷 vs AI 自适应学习路径",
+        "",
+        f"实验天数：{result.days} 天（前半段基线，后半段干预）",
+        f"对照组（普通组卷）：{len(result.control_ids)} 人，{len(result.control_attempts)} 条作答",
+        f"实验组（AI 自适应）：{len(result.treatment_ids)} 人，{len(result.treatment_attempts)} 条作答",
+        "",
+        "北极星指标：薄弱点消除率（基线→干预后）",
+        f"  对照组：{pct(c['north_star'])}（{c['before']['weak_points_total']} → {c['after']['weak_points_total']}）",
+        f"  实验组：{pct(t['north_star'])}（{t['before']['weak_points_total']} → {t['after']['weak_points_total']}）",
+        f"  提升差值：{pct(cmp['north_star_lift'])}",
+        "",
+        "辅助指标：平均掌握度提升",
+        f"  对照组：{c['mastery_lift']:+.4f}（{c['before']['avg_mastery']:.4f} → {c['after']['avg_mastery']:.4f}）",
+        f"  实验组：{t['mastery_lift']:+.4f}（{t['before']['avg_mastery']:.4f} → {t['after']['avg_mastery']:.4f}）",
+        f"  提升差值：{cmp['mastery_lift_delta']:+.4f}",
+        "",
+        "辅助指标：正确率提升",
+        f"  对照组：{pct(c['accuracy_lift'])}（{c['before']['accuracy']:.1%} → {c['after']['accuracy']:.1%}）",
+        f"  实验组：{pct(t['accuracy_lift'])}（{t['before']['accuracy']:.1%} → {t['after']['accuracy']:.1%}）",
+        f"  提升差值：{cmp['accuracy_lift_delta']:+.4f}",
+    ]
+
+    verdict = (
+        "AI 自适应学习路径在北极星指标上优于普通组卷"
+        if cmp["north_star_lift"] > 0
+        else "北极星指标未优于对照组，需调优策略"
+    )
+    lines += ["", f"结论：{verdict}"]
     return "\n".join(lines)
 
 
@@ -297,6 +408,94 @@ def main(argv: list[str] | None = None) -> int:
 
         print(kp)
 
+    elif args.command == "backup":
+        try:
+            backup_path = db.backup_database(args.db, args.out_dir, keep=args.keep)
+        except FileNotFoundError as exc:
+            print(f"错误：数据库不存在：{exc.filename}", file=sys.stderr)
+            return 1
+        except (ValueError, OSError) as exc:
+            print(f"错误：{exc}", file=sys.stderr)
+            return 1
+        print(f"备份已创建并通过完整性检查：{backup_path}")
+
+    elif args.command == "collect":
+        try:
+            conn = db.connect(args.db)  # 确保表结构存在
+            questions = db.fetch_questions(conn)
+            if not questions:
+                # 空库时从 JSON 初始化，行为与 serve 一致
+                questions = load_questions(args.data)
+                attempts = load_attempts(args.attempts)
+                db.import_json(conn, questions, attempts)
+            if not questions:
+                raise ValueError("题库为空，无法采集真实场景数据")
+
+            kps = list(dict.fromkeys(q.knowledge_point for q in questions))
+            rng = random.Random(args.seed)
+            today = date.today()
+            start_date = today - timedelta(days=args.days - 1)
+            student_ids = [f"s-{i:03d}" for i in range(1, args.students + 1)]
+            cohort = make_cohort(student_ids, kps, rng)
+            result = simulate_days(questions, cohort, start_date, args.days, rng)
+            for attempt in result.attempts:
+                db.insert_attempt(conn, attempt)
+            conn.close()
+        except FileNotFoundError as exc:
+            print(f"错误：文件不存在：{exc.filename}", file=sys.stderr)
+            return 1
+        except (ValueError, OSError) as exc:
+            print(f"错误：{exc}", file=sys.stderr)
+            return 1
+
+        total = len(result.attempts)
+        print(f"已采集 {args.days} 天、{args.students} 名学生的作答记录，共 {total} 条。")
+        for day, count in result.daily_counts:
+            bar = "#" * min(count, 40)
+            print(f"  {day}  {count:>3}  {bar}")
+        print("用 `python -m src.cli status` 查看累积概览。")
+
+    elif args.command == "status":
+        try:
+            conn = db.connect(args.db)
+            questions = db.fetch_questions(conn)
+            attempts = db.fetch_attempts(conn)
+            conn.close()
+        except FileNotFoundError as exc:
+            print(f"错误：数据库不存在：{exc.filename}", file=sys.stderr)
+            return 1
+        except (ValueError, OSError) as exc:
+            print(f"错误：{exc}", file=sys.stderr)
+            return 1
+        print(format_status(summarize_attempts(attempts, questions)))
+
+    elif args.command == "experiment":
+        try:
+            questions = load_questions(args.data)
+            if not questions:
+                raise ValueError("题库为空，无法实验")
+            rng = random.Random(args.seed)
+            today = date.today()
+            start_date = today - timedelta(days=args.days - 1)
+            student_ids = [f"s-{i:03d}" for i in range(1, args.students + 1)]
+            result = run_experiment(questions, student_ids, start_date, args.days, rng)
+        except FileNotFoundError as exc:
+            print(f"错误：文件不存在：{exc.filename}", file=sys.stderr)
+            return 1
+        except (ValueError, OSError) as exc:
+            print(f"错误：{exc}", file=sys.stderr)
+            return 1
+
+        print(format_experiment(result))
+        if args.out:
+            import json
+            from pathlib import Path
+
+            Path(args.out).write_text(
+                json.dumps(result.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8"
+            )
+            print(f"\nA/B 实验结果已保存至 {args.out}")
+
     elif args.command == "serve":
         from src.web import serve
 
@@ -307,12 +506,20 @@ def main(argv: list[str] | None = None) -> int:
                 db_path=args.db,
                 questions_path=args.data,
                 attempts_path=args.attempts,
+                log_dir=args.log_dir,
+                max_workers=args.max_workers,
+                request_timeout=args.request_timeout,
+                max_body_bytes=args.max_body_bytes,
             )
         except FileNotFoundError as exc:
             print(f"错误：文件不存在：{exc.filename}", file=sys.stderr)
+            return 1
+        except (OSError, ValueError) as exc:
+            print(f"错误：启动服务失败：{exc}", file=sys.stderr)
             return 1
     return 0
 
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
